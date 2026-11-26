@@ -1,0 +1,7 @@
+"script","comprobacion","resultado","detalle"
+"04_defunciones_inegi","Homicidios para cada año de ocurrencia 1990-2020","pasa",""
+"04_defunciones_inegi","Sin saltos de codificación: ningún año cambia más de 2 veces respecto del anterior (1990-2019)","pasa","(cambio anual entre 0.85 y 1.61)"
+"04_defunciones_inegi","Los homicidios con municipio válido nunca superan a los de su entidad","pasa",""
+"04_defunciones_inegi","Homicidios sin municipio de ocurrencia identificable, 1990-2017","informativo","(0.2%)"
+"04_defunciones_inegi","Homicidios con entidad de residencia válida respecto de los de ocurrencia, 1990-2017","informativo","(99.1%)"
+"04_defunciones_inegi","Proporción de homicidios de hombres de 15 a 39 años, 1990-2017","informativo","(57.2%)"

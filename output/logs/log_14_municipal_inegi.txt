@@ -1,0 +1,52 @@
+
+==============================================================================
+14. DISEÑO MUNICIPAL CON DEFUNCIONES DEL INEGI (diseño principal)
+==============================================================================
+  15,529 encuestados en 821 municipios (0 sin tasa del INEGI)
+  Pendiente base 0.650; con ventana en 1990-2006: 64.5%; municipio sin homicidios previos: 0.3%
+  [pasa   ] Todas las medidas municipales tienen media cero dentro de cada entidad 
+  [diagnóstico] Varianza del tratamiento principal (aumento) que no absorben los efectos fijos (97.3%)
+  [diagnóstico] Conglomerados del diseño municipal (821 municipios; encuestados por municipio: mediana 9, máximo 363)
+  [diagnóstico] Equilibrio del aumento municipal: Escolaridad de los padres (coeficiente por d.e. +0.070, ee 0.136, p = 0.603)
+  [diagnóstico] Equilibrio del aumento municipal: Origen rural (coeficiente por d.e. -0.019, ee 0.021, p = 0.374)
+
+==============================================================================
+C. EL DISEÑO INTRAESTATAL CON CADA MEDIDA
+==============================================================================
+  (1) SESNSP, tasa 2011-17                       +0.0076 (0.0176) EMD  7.6% | p25 +0.36 (0.77) [-1.14,+1.87]  F=1.77 p=0.133
+  (2) INEGI, nivel 2007-17                       -0.0085 (0.0186) EMD  8.0% | p25 +0.70 (0.75) [-0.76,+2.17]  F=1.99 p=0.094
+  (3) INEGI, aumento sobre 1990-2006             -0.0322 (0.0207) EMD  8.9% | p25 +0.01 (0.87) [-1.70,+1.71]  F=0.62 p=0.645
+  (4) INEGI hombres 15-39, nivel                 -0.0083 (0.0174) EMD  7.5% | p25 +0.71 (0.76) [-0.78,+2.19]  F=1.44 p=0.218
+  (5) INEGI hombres 15-39, aumento               -0.0258 (0.0196) EMD  8.5% | p25 -0.13 (0.82) [-1.74,+1.49]  F=0.50 p=0.738
+  [pasa   ] El placebo usa solo cohortes con ventana formativa en 1990-2006 
+
+==============================================================================
+D. VIOLENCIA PREVIA AL REPUNTE
+==============================================================================
+  Placebo: violencia 1990-2006 x ventana en 1990-2006 -0.0036 (0.0119) EMD  5.1% | p25 +0.15 (0.42) [-0.66,+0.97]
+  Nivel + control de exposición previa          -0.0081 (0.0188) EMD  8.1% | p25 +0.68 (0.75) [-0.80,+2.16]
+  Aumento + control de exposición previa        -0.0331 (0.0206) EMD  8.9% | p25 +0.05 (0.87) [-1.66,+1.75]
+
+==============================================================================
+E. SENSIBILIDAD
+==============================================================================
+  aum_sin_ceros                                  -0.0313 (0.0215) EMD  9.3% | p25 -0.03 (0.87) [-1.74,+1.67]  F=0.57 p=0.683
+  niv_sin_ceros                                  -0.0063 (0.0186) EMD  8.0% | p25 +0.56 (0.75) [-0.91,+2.03]  F=2.03 p=0.088
+  Aumento, sin corresidentes                     +0.0011 (0.0257) EMD 11.1% | p25 -0.00 (1.12) [-2.20,+2.19]
+
+==============================================================================
+F. MIGRACIÓN ENTRE MUNICIPIOS
+==============================================================================
+  Vive hoy en otro municipio que a los 14: 25.5%
+  Salida sobre la dosis (D_niv): +0.0225 (0.0193); cota superior 6.0 pp
+  Salida sobre la dosis (D_aum): +0.0201 (0.0161); cota superior 5.2 pp
+  quedo D_niv                                    -0.0145 (0.0205) EMD  8.8% | p25 +0.64 (0.81) [-0.93,+2.22]
+  quedo D_aum                                    -0.0337 (0.0229) EMD  9.9% | p25 -0.48 (0.94) [-2.31,+1.36]
+  movio D_niv                                    +0.0003 (0.0320) EMD 13.8% | p25 -0.09 (1.45) [-2.93,+2.75]
+  movio D_aum                                    +0.0100 (0.0414) EMD 17.8% | p25 +0.16 (1.82) [-3.40,+3.72]
+
+==============================================================================
+G. PERFIL POR PERCENTIL DE ORIGEN
+==============================================================================
+  D_aum: p10 +0.49 (1.11)  p25 +0.01 (0.87)  p50 -0.80 (0.64)  p75 -1.60 (0.77)  p90 -2.08 (0.98)
+  D_niv: p10 +0.83 (0.95)  p25 +0.70 (0.75)  p50 +0.49 (0.59)  p75 +0.28 (0.75)  p90 +0.15 (0.95)

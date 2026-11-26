@@ -1,0 +1,16 @@
+
+==============================================================================
+11. DISEÑO MUNICIPAL CON EL SESNSP 2011-2017
+==============================================================================
+  Correlación con ruralidad, niveles: conteo -0.369  tasa -0.160
+  Correlación con ruralidad, intraestatal: conteo -0.302  tasa -0.114
+  (1) Within-state dose from counts                      b3=-0.0344 (0.0232)  t=-1.49  EMD  10%
+  (2) Within-state dose from rate per 100,000            b3=+0.0084 (0.0175)  t=+0.48  EMD   8%
+  (3) Rate, controlling locality size x rank             b3=+0.0076 (0.0176)  t=+0.43  EMD   8%
+  (4) Rate, standard errors clustered by state           b3=+0.0084 (0.0183)  t=+0.46  EMD   8%
+  Perfil por percentil (especificación 3): p10 +0.25 (0.94)  p25 +0.36 (0.77)  p50 +0.55 (0.63)  p75 +0.74 (0.76)  p90 +0.86 (0.94)
+  El intervalo en p25 excluye el -1.57 de Sharkey y Torrats-Espinosa
+  Tendencias previas municipales: sin tamaño p = 0.222; con tamaño p = 0.133
+  [pasa   ] Las medidas intraestatales (tasa y conteo) tienen media cero dentro de cada entidad 
+  [pasa   ] Dosis municipal cero para quienes cumplieron 18 antes de 2007 
+  [diagnóstico] Varianza de la dosis municipal que no absorben los efectos fijos (96.0%)

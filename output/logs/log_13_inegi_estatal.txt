@@ -1,0 +1,11 @@
+
+==============================================================================
+13. DISEÑO ESTATAL: TRES DEFINICIONES DEL TRATAMIENTO
+==============================================================================
+  Tasa nacional: 1990 13.6, 2007 8.1, 2011 23.6, 2017 25.5
+  Promedio de las tasas estatales: 1990-1997 13.6; 2007-2017 19.7. Michoacán: 27.3 y 20.7
+  INEGI contra SESNSP, 672 celdas: correlación 0.894; brecha por entidad de -54% a +36%
+  INEGI nivel 2007-17          b3 +0.0012 (0.0267)  p25 -0.33 (1.05)  F 1.58 p 0.206  perm b3 0.972 p25 0.823
+  INEGI aumento vs 1990-97     b3 +0.0176 (0.0251)  p25 -2.26 (1.22)  F 4.62 p 0.005  perm b3 0.586 p25 0.076
+  [pasa   ] Las dos medidas del INEGI están estandarizadas entre las 32 entidades 
+  [pasa   ] Panel del INEGI completo: 32 entidades x 31 años 

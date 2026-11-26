@@ -1,0 +1,16 @@
+# Bases que no se redistribuyen (ver INSTRUCCIONES_DATOS.md)
+data/raw/emovi/*
+data/raw/emovi_mun/*
+data/raw/emovi_2017/
+data/raw/defunciones/*
+!data/raw/*/LEEME.md
+data/clean/
+
+# Salidas a nivel municipal con estimaciones de celdas pequeñas
+output/tablas/espacial_municipios.*
+
+# RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata

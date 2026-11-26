@@ -1,0 +1,15 @@
+
+==============================================================================
+02. PANEL ESTATAL DE LOS CUATRO DELITOS (SESNSP, 1997-2017)
+==============================================================================
+  Panel: 672 celdas entidad-año (32 entidades x 21 años)
+  Intensidad 2007-2017: d.e. entre las 32 entidades = 0.4067; máxima 17, mínima 31
+  Tasas nacionales por 100 000 habitantes, años seleccionados:
+  Año de la tasa nacional de homicidio más alta: 2017
+  [pasa   ] Panel completo: 32 entidades x 21 años, sin celdas repetidas 
+  [pasa   ] Población asignada a todas las celdas 
+  [pasa   ] Ningún conteo de delitos negativo 
+  [pasa   ] Cada tasa estandarizada tiene media 0 y d.e. 1 en el panel 
+  [diagnóstico] Años sin registro nacional de robo en carreteras (entran como cero en el índice) (1997-2001)
+  [diagnóstico] Correlación media entre los cuatro delitos estandarizados, 2002-2017 (0.09; mínima -0.07)
+  [diagnóstico] Varianza que explica el primer componente principal de los cuatro delitos (34%; cargas homicidio 0.61, extorsion 0.56, secuestro 0.55, robo_carr 0.12)

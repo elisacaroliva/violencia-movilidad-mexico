@@ -1,0 +1,409 @@
+{
+  "bosque_causal": {
+    "n": 15529,
+    "municipios": 821,
+    "caracteristicas": {
+      "r_ori": "Rango de origen",
+      "mujer": "Mujer",
+      "rural": "Origen rural",
+      "ed_pad_f": "Escolaridad de los padres",
+      "ed_pad_na": "Escolaridad de los padres ignorada",
+      "tam": "Tamaño de localidad a los 14",
+      "pad_negocio": "Padre con negocio propio",
+      "pad_asalariado": "Padre asalariado",
+      "pad_jornalero": "Padre jornalero",
+      "pad_seguro": "Padre con seguridad social",
+      "indigena": "Habla lengua indígena"
+    },
+    "pliegues": 5,
+    "arboles": 2000,
+    "hoja_minima": 100,
+    "n_perm": 200,
+    "D_aum": {
+      "etiq": "INEGI, aumento sobre 1990-2006",
+      "de": 0.660573788918605,
+      "ate": -0.896619758617878,
+      "ate_se": 0.63620384975976,
+      "tau_de": 1.14453362893372,
+      "tau_p5": -2.99437463548744,
+      "tau_p95": 0.85638791454415,
+      "calibracion": {
+        "b": 0.353792071437479,
+        "se": 0.743741299499578,
+        "se_por_entidad": 0.880584596143884
+      },
+      "gates": [-2.47016891634291, -0.180492482809575, -1.54344473890894, 0.848423936402748, -1.41441696604144],
+      "gates_se": [1.4867047002617, 1.36270022767016, 1.23412589360054, 1.46592119421498, 1.4820693511112],
+      "q5_q1": 1.05575195030147,
+      "q5_q1_se": 2.18554731120702,
+      "permutacion": {
+        "p_het": 0.35,
+        "p_q5_q1": 0.255,
+        "p_dispersion": 0.115,
+        "t_het": 0.520614408634579,
+        "t_q5_q1": 0.991618210037649,
+        "nulo_t_het_p95": 2.12702945674742,
+        "nulo_de_tau_mediana": 0.897471058992299
+      },
+      "perfil_extremos": [
+        {
+          "variable": "Rango de origen",
+          "q1": 0.708727872654953,
+          "q5": 0.396437094214912,
+          "todos": 0.505306373203927
+        },
+        {
+          "variable": "Mujer",
+          "q1": 0.43315017381179,
+          "q5": 0.555465250739648,
+          "todos": 0.515982186769986
+        },
+        {
+          "variable": "Origen rural",
+          "q1": 0.352149646133432,
+          "q5": 0.243862655270093,
+          "todos": 0.316557857218599
+        },
+        {
+          "variable": "Escolaridad de los padres",
+          "q1": 9.19866070450828,
+          "q5": 7.93470077684666,
+          "todos": 8.86092600302726
+        },
+        {
+          "variable": "Escolaridad de los padres ignorada",
+          "q1": 0.185535371729554,
+          "q5": 0.283292931648935,
+          "todos": 0.235074851933271
+        },
+        {
+          "variable": "Tamaño de localidad a los 14",
+          "q1": 3.84432227837101,
+          "q5": 3.18864726700562,
+          "todos": 3.41221510018164
+        },
+        {
+          "variable": "Padre con negocio propio",
+          "q1": 0.259829803901799,
+          "q5": 0.500601229980715,
+          "todos": 0.355559560860665
+        },
+        {
+          "variable": "Padre asalariado",
+          "q1": 0.577642131324862,
+          "q5": 0.227016402751501,
+          "todos": 0.416367547950203
+        },
+        {
+          "variable": "Padre jornalero",
+          "q1": 0.0499911400151044,
+          "q5": 0.0994591051770636,
+          "todos": 0.0882674382317877
+        },
+        {
+          "variable": "Padre con seguridad social",
+          "q1": 0.0691150258480751,
+          "q5": 0.0551653870644058,
+          "todos": 0.0633841507798772
+        },
+        {
+          "variable": "Habla lengua indígena",
+          "q1": 0.0644732564442361,
+          "q5": 0.0481550985382875,
+          "todos": 0.0625025992542739
+        }
+      ],
+      "efecto_por_decil_origen": [
+        {
+          "decil": 1,
+          "efecto": -2.16731405098426,
+          "se": 2.14028681453915
+        },
+        {
+          "decil": 2,
+          "efecto": -0.0639746083213324,
+          "se": 1.66657881281284
+        },
+        {
+          "decil": 3,
+          "efecto": -1.0120914996858,
+          "se": 2.20123097384744
+        },
+        {
+          "decil": 4,
+          "efecto": 2.50979304601269,
+          "se": 2.07543536370736
+        },
+        {
+          "decil": 5,
+          "efecto": 0.570307345728883,
+          "se": 1.705805655203
+        },
+        {
+          "decil": 6,
+          "efecto": -1.72862317570918,
+          "se": 2.67098530391656
+        },
+        {
+          "decil": 7,
+          "efecto": -0.206277596953221,
+          "se": 1.71254315949363
+        },
+        {
+          "decil": 8,
+          "efecto": -3.33662162691283,
+          "se": 1.56965309251047
+        },
+        {
+          "decil": 9,
+          "efecto": -3.13749116396262,
+          "se": 1.60406198097128
+        },
+        {
+          "decil": 10,
+          "efecto": -1.00245371569177,
+          "se": 1.84554832242339
+        }
+      ],
+      "importancia": [
+        {
+          "variable": "Rango de origen",
+          "peso": 0.493134865861746
+        },
+        {
+          "variable": "Escolaridad de los padres",
+          "peso": 0.152457768728722
+        },
+        {
+          "variable": "Tamaño de localidad a los 14",
+          "peso": 0.107912814905809
+        },
+        {
+          "variable": "Padre asalariado",
+          "peso": 0.0605751950196252
+        },
+        {
+          "variable": "Mujer",
+          "peso": 0.0507826757729488
+        },
+        {
+          "variable": "Padre con seguridad social",
+          "peso": 0.0506517673661691
+        },
+        {
+          "variable": "Padre con negocio propio",
+          "peso": 0.0379266099761244
+        },
+        {
+          "variable": "Origen rural",
+          "peso": 0.0253841968829612
+        },
+        {
+          "variable": "Escolaridad de los padres ignorada",
+          "peso": 0.0199394966209412
+        },
+        {
+          "variable": "Padre jornalero",
+          "peso": 0.00123460886495282
+        },
+        {
+          "variable": "Habla lengua indígena",
+          "peso": 0
+        }
+      ]
+    },
+    "D_niv": {
+      "etiq": "INEGI, nivel 2007-17",
+      "de": 0.615373216637243,
+      "ate": 0.45103225894017,
+      "ate_se": 0.577745675698917,
+      "tau_de": 0.779098562175685,
+      "tau_p5": -1.01402975634425,
+      "tau_p95": 1.45198076988476,
+      "calibracion": {
+        "b": -1.08339433919764,
+        "se": 0.72074695833323,
+        "se_por_entidad": 0.863233168516485
+      },
+      "gates": [0.0536381461297729, 2.51865782895215, 0.122961801037492, -0.541992974399717, 0.264130723304428],
+      "gates_se": [1.22138240644891, 1.11073476273012, 1.42417037651622, 1.21919231947517, 1.44609053090939],
+      "q5_q1": 0.210492577174655,
+      "q5_q1_se": 1.82453850514061,
+      "permutacion": {
+        "p_het": 0.765,
+        "p_q5_q1": 0.47,
+        "p_dispersion": 0.75,
+        "t_het": -1.07424389503351,
+        "t_q5_q1": 0.309273927720903,
+        "nulo_t_het_p95": 2.1211726029329,
+        "nulo_de_tau_mediana": 0.877898328733858
+      },
+      "perfil_extremos": [
+        {
+          "variable": "Rango de origen",
+          "q1": 0.554481795935619,
+          "q5": 0.451724079980441,
+          "todos": 0.505306373203927
+        },
+        {
+          "variable": "Mujer",
+          "q1": 0.590382706402258,
+          "q5": 0.463253022903152,
+          "todos": 0.515982186769986
+        },
+        {
+          "variable": "Origen rural",
+          "q1": 0.263478914911142,
+          "q5": 0.366994885716772,
+          "todos": 0.316557857218599
+        },
+        {
+          "variable": "Escolaridad de los padres",
+          "q1": 8.43290948833222,
+          "q5": 8.64664333968839,
+          "todos": 8.86092600302726
+        },
+        {
+          "variable": "Escolaridad de los padres ignorada",
+          "q1": 0.23480967422206,
+          "q5": 0.243652297001227,
+          "todos": 0.235074851933271
+        },
+        {
+          "variable": "Tamaño de localidad a los 14",
+          "q1": 3.2105738295966,
+          "q5": 3.68506866292385,
+          "todos": 3.41221510018164
+        },
+        {
+          "variable": "Padre con negocio propio",
+          "q1": 0.38058568445967,
+          "q5": 0.309650742211262,
+          "todos": 0.355559560860665
+        },
+        {
+          "variable": "Padre asalariado",
+          "q1": 0.428974099957164,
+          "q5": 0.402986981578268,
+          "todos": 0.416367547950203
+        },
+        {
+          "variable": "Padre jornalero",
+          "q1": 0.0615066646228384,
+          "q5": 0.124800336814399,
+          "todos": 0.0882674382317877
+        },
+        {
+          "variable": "Padre con seguridad social",
+          "q1": 0.0728108226684569,
+          "q5": 0.0764168926781974,
+          "todos": 0.0633841507798772
+        },
+        {
+          "variable": "Habla lengua indígena",
+          "q1": 0.0860251446484391,
+          "q5": 0.0485021294827078,
+          "todos": 0.0625025992542739
+        }
+      ],
+      "efecto_por_decil_origen": [
+        {
+          "decil": 1,
+          "efecto": -0.827222096952617,
+          "se": 1.57909424762604
+        },
+        {
+          "decil": 2,
+          "efecto": 1.65884492736627,
+          "se": 1.57747405830963
+        },
+        {
+          "decil": 3,
+          "efecto": -0.673038057859133,
+          "se": 1.88909546770933
+        },
+        {
+          "decil": 4,
+          "efecto": 6.63234282194399,
+          "se": 2.28282582759178
+        },
+        {
+          "decil": 5,
+          "efecto": -0.735249075321547,
+          "se": 1.8882810620971
+        },
+        {
+          "decil": 6,
+          "efecto": -0.822129952165064,
+          "se": 2.04529915201422
+        },
+        {
+          "decil": 7,
+          "efecto": 1.20205566392634,
+          "se": 2.2565535685757
+        },
+        {
+          "decil": 8,
+          "efecto": -1.70752871502184,
+          "se": 1.54116562163308
+        },
+        {
+          "decil": 9,
+          "efecto": -1.43836413887422,
+          "se": 1.48848066684624
+        },
+        {
+          "decil": 10,
+          "efecto": 2.84872552043119,
+          "se": 1.30401515786771
+        }
+      ],
+      "importancia": [
+        {
+          "variable": "Rango de origen",
+          "peso": 0.509101775737427
+        },
+        {
+          "variable": "Escolaridad de los padres",
+          "peso": 0.171245323176252
+        },
+        {
+          "variable": "Tamaño de localidad a los 14",
+          "peso": 0.0868166896259446
+        },
+        {
+          "variable": "Padre con seguridad social",
+          "peso": 0.0731339444918263
+        },
+        {
+          "variable": "Mujer",
+          "peso": 0.0487428553676605
+        },
+        {
+          "variable": "Padre asalariado",
+          "peso": 0.041130453950813
+        },
+        {
+          "variable": "Padre con negocio propio",
+          "peso": 0.024515404858677
+        },
+        {
+          "variable": "Origen rural",
+          "peso": 0.0232318167851556
+        },
+        {
+          "variable": "Escolaridad de los padres ignorada",
+          "peso": 0.0220707080135229
+        },
+        {
+          "variable": "Padre jornalero",
+          "peso": 1.10279927215248e-05
+        },
+        {
+          "variable": "Habla lengua indígena",
+          "peso": 0
+        }
+      ]
+    }
+  }
+}

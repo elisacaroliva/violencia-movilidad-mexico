@@ -1,0 +1,4 @@
+"script","comprobacion","resultado","detalle"
+"22_bosque_causal","Residuos de la variable de destino ortogonales a los efectos fijos (ponderados)","pasa",""
+"22_bosque_causal","Ningún municipio aparece en más de un pliegue","pasa",""
+"22_bosque_causal","El efecto promedio sobre residuos reproduce el del modelo completo (Frisch-Waugh-Lovell)","pasa","(-0.896620 frente a -0.896620)"

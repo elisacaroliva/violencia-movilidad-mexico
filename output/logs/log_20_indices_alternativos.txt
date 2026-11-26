@@ -1,0 +1,27 @@
+
+==============================================================================
+20. FORMAS ALTERNATIVAS DEL ÍNDICE Y CORRESIDENTES
+==============================================================================
+  Primer componente: 35% de la varianza; pesos homicidio 0.36, extorsion 0.31, secuestro 0.34, robo_carr -0.00
+  [pasa   ] Los pesos del componente principal suman 1 
+
+==============================================================================
+A. DISEÑO ESTATAL CON SIETE FORMAS DEL ÍNDICE
+==============================================================================
+  Promedio simple de los cuatro delitos (principal)          b3 +0.0160 (0.0254)  p25 -0.83 (0.82)  corr. con principal 1.00
+  Pesos del primer componente principal                      b3 +0.0245 (0.0222)  p25 -0.67 (0.92)  corr. con principal 0.86
+  Sin homicidio: extorsión, secuestro y robo en carreteras  b3 +0.0191 (0.0327)  p25 -0.26 (1.05)  corr. con principal 0.82
+  Sólo homicidio doloso                                     b3 +0.0103 (0.0217)  p25 -1.16 (0.67)  corr. con principal 0.69
+  Sólo extorsión                                           b3 +0.0436 (0.0284)  p25 -0.18 (1.22)  corr. con principal 0.52
+  Sólo secuestro                                            b3 -0.0037 (0.0267)  p25 +0.49 (0.81)  corr. con principal 0.66
+  Sólo robo en carreteras con violencia                     b3 -0.0222 (0.0230)  p25 -0.83 (1.14)  corr. con principal 0.27
+  [pasa   ] La forma principal reproduce la intensidad del diseño estatal 
+
+==============================================================================
+B. DISEÑO MUNICIPAL CON Y SIN CORRESIDENTES
+==============================================================================
+  aumento, con corresidentes       b3 -0.0322 (0.0207)  p25 +0.01 (0.87)  n 15529 en 821 municipios
+  aumento, sin corresidentes       b3 +0.0013 (0.0258)  p25 -0.03 (1.12)  n 12682 en 796 municipios
+  nivel, con corresidentes         b3 -0.0085 (0.0186)  p25 +0.70 (0.75)  n 15529 en 821 municipios
+  nivel, sin corresidentes         b3 -0.0094 (0.0250)  p25 +0.62 (0.96)  n 12682 en 796 municipios
+  [diagnóstico] Corresidentes con sus padres en la muestra municipal (18.3%)

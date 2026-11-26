@@ -1,0 +1,35 @@
+
+==============================================================================
+21. TRANSICIONES, TRABAJO DEL PADRE Y COTEJO CON EL CEEY
+==============================================================================
+
+==============================================================================
+A. TRIPLE DIFERENCIA SEGÚN EL TRABAJO DEL PADRE A LOS 14 AÑOS
+==============================================================================
+  negocio     n  5243  b3 -0.0546 (0.0513)  p25 -0.51 (1.49)
+  asalariado  n  6567  b3 +0.0419 (0.0383)  p25 -0.26 (2.25)
+  jornalero   n  1254  b3 -0.0788 (0.0995)  p25 +2.76 (1.34)
+  [diagnóstico] Clasificación del trabajo del padre (negocio propio 33.7%, asalariado 42.2%, jornalero 8.1%, otro o sin dato 16.0%)
+
+==============================================================================
+B. TRANSICIONES POR QUINTIL (modelo lineal de probabilidad)
+==============================================================================
+  Quedarse en el quintil más bajo (origen Q1) efecto por d.e. de intensidad -0.0280 (0.0384)  tasa media 0.529  n 2237
+  Quedarse en el quintil más alto (origen Q5) efecto por d.e. de intensidad +0.0433 (0.0496)  tasa media 0.543  n 3492
+  Tipo de cambio (45 celdas): +1 en la pendiente sube la permanencia en Q1 en 0.488
+  EMD de la transición expresado en pendiente: 0.220 (34% de la pendiente base)
+  [pasa   ] Las tasas de transición de cada celda están entre 0 y 1 
+
+==============================================================================
+C. COTEJO CON LAS CIFRAS PUBLICADAS POR EL CEEY
+==============================================================================
+  cifra (%)                    CEEY        A        B        C
+  nacional_q1_sigue            50.0     49.3     46.5     46.5
+  norte_q1_sigue               37.0     17.5     15.9     16.2
+  centro_norte_q1_sigue        31.0     26.1     31.7     31.3
+  sur_q1_sigue                 64.0     61.3     59.2     64.1
+  nacional_q1_llega_q5          2.0      2.1      2.4      2.4
+  mujeres_q5_sigue             47.0     48.0     47.5     47.5
+  hombres_q5_sigue             53.0     58.4     57.5     57.5
+  A: quintiles dentro de cohorte, región a los 14; B: quintiles sobre toda la muestra, región a los 14; C: como B con la región actual
+  [pasa   ] Con quintiles sobre toda la muestra cada quintil de origen pesa 20% de la población 

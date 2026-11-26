@@ -1,0 +1,41 @@
+
+==============================================================================
+16. DESENLACES ALTERNATIVOS
+==============================================================================
+
+  Municipal, aumento (INEGI)
+    Rango de activos (principal)           b3  -3.217 (2.067)  p25  +0.008 (0.870)  n 15529
+    Rango de ingreso per cápita           b3  -0.101 (2.216)  p25  -0.182 (0.973)  n 15529
+    Rango de escolaridad                   b3  -4.041 (2.847)  p25  +1.865 (1.223)  n 15529
+    Años de escolaridad                   b3  -0.542 (0.351)  p25  +0.149 (0.159)  n 15529
+    Terminó media superior                b3  -6.049 (5.255)  p25  +2.424 (2.133)  n 15529
+    Superó la escolaridad de sus padres   b3  -0.330 (6.185)  p25  -0.381 (2.466)  n 11798
+    Trabaja                                b3  +5.148 (4.452)  p25  -1.658 (1.913)  n 15529
+    Afiliado al IMSS                       b3  -1.737 (4.366)  p25  -0.332 (1.631)  n 15529
+    Ocupación no manual                   b3  +3.636 (3.846)  p25  +0.379 (1.523)  n 10375
+    Menor p corregido por Holm: 0.985
+
+  Municipal, nivel (INEGI)
+    Rango de activos (principal)           b3  -0.855 (1.864)  p25  +0.704 (0.748)  n 15529
+    Rango de ingreso per cápita           b3  +3.607 (2.214)  p25  -1.398 (0.943)  n 15529
+    Rango de escolaridad                   b3  -1.846 (3.008)  p25  +1.285 (1.238)  n 15529
+    Años de escolaridad                   b3  +0.018 (0.484)  p25  -0.013 (0.214)  n 15529
+    Terminó media superior                b3  -4.158 (4.905)  p25  +1.939 (2.018)  n 15529
+    Superó la escolaridad de sus padres   b3  +5.650 (6.116)  p25  -1.815 (2.400)  n 11798
+    Trabaja                                b3  +8.434 (4.856)  p25  -2.640 (2.114)  n 15529
+    Afiliado al IMSS                       b3  -1.075 (4.690)  p25  -0.512 (1.432)  n 15529
+    Ocupación no manual                   b3  -5.401 (3.839)  p25  +0.009 (1.355)  n 10375
+    Menor p corregido por Holm: 0.659
+
+  Estatal (SESNSP)
+    Rango de activos (principal)           b3  +1.596 (2.542)  p25  -0.825 (0.822)  n 15558
+    Rango de ingreso per cápita           b3  +2.483 (3.102)  p25  -1.444 (1.676)  n 15558
+    Rango de escolaridad                   b3  +3.448 (3.774)  p25  -1.793 (1.618)  n 15558
+    Años de escolaridad                   b3  +0.106 (0.531)  p25  -0.046 (0.240)  n 15558
+    Terminó media superior                b3  +9.276 (6.442)  p25  -4.367 (2.573)  n 15558
+    Superó la escolaridad de sus padres   b3  +3.621 (9.204)  p25  -4.591 (3.496)  n 11814
+    Trabaja                                b3  -4.220 (4.331)  p25  +1.940 (2.130)  n 15558
+    Afiliado al IMSS                       b3  -0.747 (5.887)  p25  -0.985 (1.590)  n 15558
+    Ocupación no manual                   b3  +5.786 (6.039)  p25  -0.503 (2.025)  n 10397
+    Menor p corregido por Holm: 0.717
+  [pasa   ] Holm: los valores p corregidos nunca son menores que los originales 

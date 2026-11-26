@@ -1,0 +1,798 @@
+{
+  "espacial": {
+    "municipios": 2469,
+    "min_n_movilidad": 5,
+    "municipios_movilidad": 543,
+    "permutaciones": 999,
+    "periodos": {
+      "pre": [1990, 2006],
+      "post": [2007, 2017]
+    },
+    "tau_movilidad": 10.938928463763,
+    "ruido_movilidad": 20.4143669806604,
+    "fiabilidad_media": 0.81015840389488,
+    "moran": {
+      "Violencia, nivel 2007-17": {
+        "I": 0.642080326559996,
+        "esperado": -0.000405186385737439,
+        "z": 53.4153191891895,
+        "p": 0.001
+      },
+      "Violencia, nivel 1990-2006": {
+        "I": 0.616046772049185,
+        "esperado": -0.000405186385737439,
+        "z": 50.6154536073895,
+        "p": 0.001
+      },
+      "Violencia, aumento sobre 1990-2006": {
+        "I": 0.504340236063046,
+        "esperado": -0.000405186385737439,
+        "z": 41.7257190427405,
+        "p": 0.001
+      },
+      "Violencia, tasa 2007-17 (Assunção-Reis)": {
+        "I": 0.604548370632872,
+        "z": 51.0078360194148,
+        "p": 0.001
+      },
+      "Violencia, nivel 2007-17, dentro del estado": {
+        "I": 0.321739743079665,
+        "esperado": -0.000405186385737439,
+        "z": 26.8763604685205,
+        "p": 0.001
+      },
+      "Violencia, aumento, dentro del estado": {
+        "I": 0.240867776250485,
+        "esperado": -0.000405186385737439,
+        "z": 19.7195437329879,
+        "p": 0.001
+      },
+      "Movilidad relativa del municipio": {
+        "I": 0.233817960181216,
+        "esperado": -0.0018450184501845,
+        "z": 10.2284371436336,
+        "p": 0.001
+      },
+      "Rango esperado de quien viene de la mitad baja": {
+        "I": 0.354099704391035,
+        "esperado": -0.00187265917602996,
+        "z": 14.5998880714517,
+        "p": 0.001
+      },
+      "Movilidad relativa, dentro del estado": {
+        "I": 0.0165152722769532,
+        "esperado": -0.0018450184501845,
+        "z": 0.713815679115519,
+        "p": 0.25
+      },
+      "Movilidad relativa, sólo municipios con n >= 10": {
+        "I": 0.275828842256049,
+        "esperado": -0.00236406619385343,
+        "z": 10.4738739381427,
+        "p": 0.001
+      }
+    },
+    "lisa": {
+      "Violencia, nivel 2007-17": {
+        "cuenta": {
+          "HH": 420,
+          "LL": 431,
+          "LH": 14,
+          "HL": 31
+        },
+        "cuenta_fdr": {
+          "HH": 269,
+          "LL": 246,
+          "LH": 1,
+          "HL": 8
+        }
+      },
+      "Violencia, aumento": {
+        "cuenta": {
+          "HH": 321,
+          "LL": 370,
+          "LH": 34,
+          "HL": 51
+        },
+        "cuenta_fdr": {
+          "HH": 157,
+          "LL": 139,
+          "LH": 4,
+          "HL": 13
+        }
+      },
+      "Movilidad relativa": {
+        "cuenta": {
+          "HH": 57,
+          "LL": 62,
+          "LH": 20,
+          "HL": 14
+        },
+        "cuenta_fdr": {
+          "HH": 0,
+          "LL": 0,
+          "LH": 0,
+          "HL": 0
+        }
+      }
+    },
+    "bivariado": {
+      "Movilidad vs. violencia vecina, nivel": {
+        "I_global": 0.134087183758184,
+        "p_global": 0.002,
+        "cuenta": {
+          "HH": 59,
+          "LL": 59,
+          "LH": 51,
+          "HL": 34
+        },
+        "cuenta_fdr": {
+          "HH": 42,
+          "LL": 39,
+          "LH": 40,
+          "HL": 21
+        },
+        "corr_propia": 0.136626839687297,
+        "corr_vecinos": 0.165613950887823
+      },
+      "Movilidad vs. violencia vecina, aumento": {
+        "I_global": 0.219474842725376,
+        "p_global": 0.002,
+        "cuenta": {
+          "HH": 81,
+          "LL": 50,
+          "LH": 41,
+          "HL": 25
+        },
+        "cuenta_fdr": {
+          "HH": 41,
+          "LL": 29,
+          "LH": 18,
+          "HL": 12
+        },
+        "corr_propia": 0.205134539267903,
+        "corr_vecinos": 0.295971472326399
+      },
+      "dentro del estado, nivel": {
+        "I_global": 0.0506151487949173,
+        "p_global": 0.034
+      },
+      "dentro del estado, aumento": {
+        "I_global": 0.0658211106333194,
+        "p_global": 0.002
+      },
+      "Cambio entre generaciones vs. aumento vecino": {
+        "I_global": -0.0704724513305719,
+        "p_global": 0.056,
+        "corr_propia": -0.0895329104939146,
+        "municipios": 420,
+        "robustez": {
+          "correlacion_propia": {
+            "r": -0.0895329104939146,
+            "p": 0.0760760760760761
+          },
+          "dentro_del_estado": {
+            "I": -0.0569387974913987,
+            "p": 0.022
+          },
+          "con_nivel": {
+            "I": 0.00208926868681867,
+            "p": 0.974
+          },
+          "min_5_por_grupo": {
+            "I": -0.0409466348663232,
+            "p": 0.392,
+            "municipios": 270
+          }
+        }
+      },
+      "LH_por_estado": {
+        "Guerrero": 15,
+        "Sinaloa": 12,
+        "Michoacán de Ocampo": 5,
+        "Chihuahua": 3,
+        "Colima": 3,
+        "Zacatecas": 3,
+        "Durango": 2,
+        "Morelos": 2,
+        "Oaxaca": 2,
+        "Tamaulipas": 2,
+        "Jalisco": 1,
+        "Sonora": 1
+      },
+      "HH_por_estado": {
+        "Chihuahua": 13,
+        "Durango": 6,
+        "Sinaloa": 6,
+        "Michoacán de Ocampo": 5,
+        "Nayarit": 4,
+        "Nuevo León": 4,
+        "Oaxaca": 4,
+        "Sonora": 4,
+        "Jalisco": 3,
+        "Tamaulipas": 3,
+        "Zacatecas": 3,
+        "Guerrero": 2,
+        "Baja California": 1,
+        "Morelos": 1
+      }
+    },
+    "perfil_regional": {
+      "Violencia nivel": {
+        "HH": {
+          "Centro": 21,
+          "Centro-norte": 58,
+          "Norte": 147,
+          "Norte-occidente": 58,
+          "Sur": 136
+        },
+        "LL": {
+          "Centro": 135,
+          "Centro-norte": 20,
+          "Norte": 2,
+          "Norte-occidente": 3,
+          "Sur": 235
+        },
+        "LH": {
+          "Centro": 1,
+          "Centro-norte": 1,
+          "Norte": 2,
+          "Norte-occidente": 3,
+          "Sur": 7
+        },
+        "HL": {
+          "Centro": 6,
+          "Centro-norte": 2,
+          "Norte": 2,
+          "Norte-occidente": 1,
+          "Sur": 18
+        }
+      },
+      "Movilidad": {
+        "HH": {
+          "Centro": 3,
+          "Centro-norte": 11,
+          "Norte": 29,
+          "Norte-occidente": 12,
+          "Sur": 2
+        },
+        "LL": {
+          "Centro": 6,
+          "Centro-norte": 7,
+          "Norte": 0,
+          "Norte-occidente": 0,
+          "Sur": 49
+        },
+        "LH": {
+          "Centro": 7,
+          "Centro-norte": 4,
+          "Norte": 5,
+          "Norte-occidente": 3,
+          "Sur": 1
+        },
+        "HL": {
+          "Centro": 3,
+          "Centro-norte": 2,
+          "Norte": 1,
+          "Norte-occidente": 1,
+          "Sur": 7
+        }
+      },
+      "Bivariado nivel": {
+        "HH": {
+          "Centro": 1,
+          "Centro-norte": 8,
+          "Norte": 25,
+          "Norte-occidente": 19,
+          "Sur": 6
+        },
+        "LL": {
+          "Centro": 18,
+          "Centro-norte": 2,
+          "Norte": 0,
+          "Norte-occidente": 2,
+          "Sur": 34
+        },
+        "LH": {
+          "Centro": 2,
+          "Centro-norte": 9,
+          "Norte": 6,
+          "Norte-occidente": 17,
+          "Sur": 17
+        },
+        "HL": {
+          "Centro": 9,
+          "Centro-norte": 5,
+          "Norte": 2,
+          "Norte-occidente": 0,
+          "Sur": 16
+        }
+      }
+    },
+    "derrames": {
+      "propio": {
+        "etiq": "(1) Sólo el municipio propio",
+        "terminos": {
+          "D_aum": {
+            "b3": -0.0321734184501715,
+            "se": 0.0206731817041631,
+            "p25": 0.00829934856671135,
+            "se_p25": 0.870412798806483,
+            "se_entidad": 0.0246908835319164,
+            "se_p25_entidad": 0.800760518052931
+          }
+        }
+      },
+      "propio_y_vecinos": {
+        "etiq": "(2) Propio y vecinos, juntos",
+        "terminos": {
+          "D_aum": {
+            "b3": -0.0278434942580036,
+            "se": 0.0244611366984735,
+            "p25": -0.24784836584309,
+            "se_p25": 1.08077485097817,
+            "se_entidad": 0.0296397980909938,
+            "se_p25_entidad": 0.8816735291778
+          },
+          "L_aum": {
+            "b3": -0.00785648274473912,
+            "se": 0.024454318568589,
+            "p25": 0.469232802612681,
+            "se_p25": 1.01800128356434,
+            "se_entidad": 0.0230606845290608,
+            "se_p25_entidad": 0.911596321092548
+          }
+        }
+      },
+      "vecinos": {
+        "etiq": "(3) Sólo los vecinos",
+        "terminos": {
+          "L_aum": {
+            "b3": -0.0167208160746163,
+            "se": 0.0218349512277368,
+            "p25": 0.364533687689358,
+            "se_p25": 0.824998351203244,
+            "se_entidad": 0.0182291280939031,
+            "se_p25_entidad": 0.819228386751759
+          }
+        }
+      },
+      "area": {
+        "etiq": "(4) El área: promedio de propio y vecinos",
+        "terminos": {
+          "A_aum": {
+            "b3": -0.0301813457346351,
+            "se": 0.020519648457338,
+            "p25": 0.190552951850157,
+            "se_p25": 0.811695728273035,
+            "se_entidad": 0.0188032379790256,
+            "se_p25_entidad": 0.812314401522385
+          }
+        }
+      },
+      "nivel_propio_y_vecinos": {
+        "etiq": "(5) Nivel 2007-17, propio y vecinos",
+        "terminos": {
+          "D_niv": {
+            "b3": -0.0146221314538215,
+            "se": 0.023783674144266,
+            "p25": 0.470337819073629,
+            "se_p25": 0.938112190480034,
+            "se_entidad": 0.0276380357085134,
+            "se_p25_entidad": 1.00862403007235
+          },
+          "L_niv": {
+            "b3": 0.00846845452844272,
+            "se": 0.0233538279876372,
+            "p25": 0.412476668750532,
+            "se_p25": 1.06850709743283,
+            "se_entidad": 0.0236301529288272,
+            "se_p25_entidad": 1.13874625548011
+          }
+        }
+      }
+    },
+    "pendiente_base_municipal": 0.649573946979998
+  },
+  "espacial2": {
+    "moran": {
+      "Índice de cuatro delitos": {
+        "I": 0.374526942240232,
+        "esperado": -0.000405186385737439,
+        "z": 29.948487455443,
+        "p": 0.001
+      },
+      "  Homicidio doloso": {
+        "I": 0.549190301710858,
+        "esperado": -0.000405186385737439,
+        "z": 45.3533904701298,
+        "p": 0.001
+      },
+      "  Extorsión": {
+        "I": 0.380848092145474,
+        "esperado": -0.000405186385737439,
+        "z": 32.0778097238058,
+        "p": 0.001
+      },
+      "  Secuestro": {
+        "I": 0.367532358171308,
+        "esperado": -0.000405186385737439,
+        "z": 30.3604185475628,
+        "p": 0.001
+      },
+      "  Robo en carreteras con violencia": {
+        "I": 0.441739545615992,
+        "esperado": -0.000405186385737439,
+        "z": 36.7347721494819,
+        "p": 0.001
+      },
+      "Índice de cuatro delitos, dentro del estado": {
+        "I": 0.197572948603758,
+        "esperado": -0.000405186385737439,
+        "z": 16.204258917309,
+        "p": 0.001
+      },
+      "Riqueza de origen (hogar a los 14)": {
+        "I": 0.465757587866764,
+        "esperado": -0.0018450184501845,
+        "z": 21.0589645743815,
+        "p": 0.001
+      },
+      "Riqueza de origen (hogar a los 14), dentro del estado": {
+        "I": 0.0643899689583976,
+        "esperado": -0.0018450184501845,
+        "z": 2.72216633632431,
+        "p": 0.006
+      },
+      "Riqueza de destino (hoy)": {
+        "I": 0.446618790582677,
+        "esperado": -0.0018450184501845,
+        "z": 19.4541141198069,
+        "p": 0.001
+      },
+      "Riqueza de destino (hoy), dentro del estado": {
+        "I": 0.047344833945479,
+        "esperado": -0.0018450184501845,
+        "z": 2.1619578379154,
+        "p": 0.025
+      }
+    },
+    "lisa": {
+      "Índice de cuatro delitos": {
+        "cuenta": {
+          "HH": 263,
+          "LL": 342,
+          "LH": 67,
+          "HL": 41
+        },
+        "cuenta_fdr": {
+          "HH": 89,
+          "LL": 150,
+          "LH": 12,
+          "HL": 5
+        }
+      },
+      "Extorsión": {
+        "cuenta": {
+          "HH": 252,
+          "LL": 346,
+          "LH": 55,
+          "HL": 73
+        },
+        "cuenta_fdr": {
+          "HH": 113,
+          "LL": 136,
+          "LH": 16,
+          "HL": 14
+        }
+      },
+      "Secuestro": {
+        "cuenta": {
+          "HH": 183,
+          "LL": 341,
+          "LH": 65,
+          "HL": 48
+        },
+        "cuenta_fdr": {
+          "HH": 78,
+          "LL": 103,
+          "LH": 19,
+          "HL": 11
+        }
+      },
+      "coincidencia_HH_con_inegi": {
+        "ambos": 138,
+        "indice": 263,
+        "inegi": 420
+      },
+      "Riqueza de origen": {
+        "cuenta": {
+          "HH": 96,
+          "LL": 92,
+          "LH": 16,
+          "HL": 24
+        },
+        "cuenta_fdr": {
+          "HH": 53,
+          "LL": 61,
+          "LH": 6,
+          "HL": 13
+        }
+      },
+      "Riqueza de destino": {
+        "cuenta": {
+          "HH": 86,
+          "LL": 81,
+          "LH": 16,
+          "HL": 14
+        },
+        "cuenta_fdr": {
+          "HH": 48,
+          "LL": 63,
+          "LH": 3,
+          "HL": 8
+        }
+      }
+    },
+    "bivariado": {
+      "Movilidad vs. índice de cuatro delitos": {
+        "I_global": -0.0227015283402309,
+        "p_global": 0.494,
+        "cuenta": {
+          "HH": 41,
+          "LL": 52,
+          "LH": 52,
+          "HL": 37
+        },
+        "cuenta_fdr": {
+          "HH": 3,
+          "LL": 20,
+          "LH": 19,
+          "HL": 14
+        },
+        "corr_propia": 0.00259594497563058,
+        "corr_vecinos": -0.0323452971374897
+      },
+      "Movilidad vs. índice, dentro del estado": {
+        "I_global": 0.0141998317248689,
+        "p_global": 0.604
+      },
+      "LH_indice_por_estado": {
+        "Guerrero": 12,
+        "Michoacán de Ocampo": 6,
+        "Morelos": 6,
+        "México": 5,
+        "Tabasco": 4,
+        "Tamaulipas": 4,
+        "Veracruz de Ignacio de la Llave": 4,
+        "Chiapas": 2,
+        "Chihuahua": 2,
+        "Puebla": 2,
+        "Sinaloa": 2,
+        "Ciudad de México": 1,
+        "Colima": 1,
+        "Zacatecas": 1
+      },
+      "Riqueza de origen vs. homicidio INEGI 2007-17": {
+        "I_global": 0.179467757702283,
+        "p_global": 0.002,
+        "cuenta": {
+          "HH": 70,
+          "LL": 67,
+          "LH": 40,
+          "HL": 26
+        },
+        "cuenta_fdr": {
+          "HH": 47,
+          "LL": 43,
+          "LH": 35,
+          "HL": 17
+        },
+        "corr_propia": 0.166760213807688,
+        "corr_vecinos": 0.221664469168475
+      },
+      "Riqueza de origen vs. homicidio INEGI 2007-17, dentro del estado": {
+        "I_global": 0.0244474688272429,
+        "p_global": 0.334
+      },
+      "Riqueza de origen vs. aumento INEGI": {
+        "I_global": 0.259051762885959,
+        "p_global": 0.002,
+        "cuenta": {
+          "HH": 93,
+          "LL": 50,
+          "LH": 33,
+          "HL": 21
+        },
+        "cuenta_fdr": {
+          "HH": 52,
+          "LL": 34,
+          "LH": 14,
+          "HL": 10
+        },
+        "corr_propia": 0.269113827693268,
+        "corr_vecinos": 0.349342688747449
+      },
+      "Riqueza de origen vs. aumento INEGI, dentro del estado": {
+        "I_global": 0.0631610612239437,
+        "p_global": 0.004
+      },
+      "Riqueza de origen vs. índice de cuatro delitos": {
+        "I_global": 0.0657406378554631,
+        "p_global": 0.038,
+        "cuenta": {
+          "HH": 50,
+          "LL": 53,
+          "LH": 41,
+          "HL": 33
+        },
+        "cuenta_fdr": {
+          "HH": 11,
+          "LL": 28,
+          "LH": 12,
+          "HL": 8
+        },
+        "corr_propia": 0.135259692643405,
+        "corr_vecinos": 0.0936677228763812
+      },
+      "Riqueza de origen vs. índice de cuatro delitos, dentro del estado": {
+        "I_global": 0.0397317253502809,
+        "p_global": 0.106
+      },
+      "Riqueza de destino vs. homicidio INEGI 2007-17": {
+        "I_global": 0.195693824291122,
+        "p_global": 0.002,
+        "cuenta": {
+          "HH": 72,
+          "LL": 63,
+          "LH": 35,
+          "HL": 30
+        },
+        "cuenta_fdr": {
+          "HH": 48,
+          "LL": 40,
+          "LH": 29,
+          "HL": 22
+        },
+        "corr_propia": 0.188993871996664,
+        "corr_vecinos": 0.24170563134243
+      },
+      "Riqueza de destino vs. homicidio INEGI 2007-17, dentro del estado": {
+        "I_global": 0.0507205535003067,
+        "p_global": 0.038
+      },
+      "Riqueza de destino vs. aumento INEGI": {
+        "I_global": 0.296477960985103,
+        "p_global": 0.002,
+        "cuenta": {
+          "HH": 93,
+          "LL": 51,
+          "LH": 28,
+          "HL": 20
+        },
+        "cuenta_fdr": {
+          "HH": 49,
+          "LL": 31,
+          "LH": 13,
+          "HL": 10
+        },
+        "corr_propia": 0.299017527501635,
+        "corr_vecinos": 0.399813561934694
+      },
+      "Riqueza de destino vs. aumento INEGI, dentro del estado": {
+        "I_global": 0.0829592527739199,
+        "p_global": 0.002
+      },
+      "Riqueza de destino vs. índice de cuatro delitos": {
+        "I_global": 0.0303385045631381,
+        "p_global": 0.318,
+        "cuenta": {
+          "HH": 45,
+          "LL": 52,
+          "LH": 48,
+          "HL": 35
+        },
+        "cuenta_fdr": {
+          "HH": 8,
+          "LL": 26,
+          "LH": 19,
+          "HL": 14
+        },
+        "corr_propia": 0.0855197488086114,
+        "corr_vecinos": 0.0432265145365895
+      },
+      "Riqueza de destino vs. índice de cuatro delitos, dentro del estado": {
+        "I_global": 0.0372186765307687,
+        "p_global": 0.162
+      }
+    },
+    "triple_diferencia": {
+      "Homicidio doloso SESNSP, 2011-17 (suavizado)": {
+        "b3": 0.0115646725919726,
+        "se": 0.0198589863753512,
+        "p25": 0.291305926693954,
+        "se_p25": 0.736817021056158,
+        "ic_bajo": -1.15285543457611,
+        "ic_alto": 1.73546728796402,
+        "F": 1.91109948747381,
+        "p": 0.106606513178747,
+        "n": 15529
+      },
+      "Índice de cuatro delitos, 2011-17": {
+        "b3": 0.0085723965179006,
+        "se": 0.0228187837391961,
+        "p25": 0.425046237183051,
+        "se_p25": 0.795716169469786,
+        "ic_bajo": -1.13455745497773,
+        "ic_alto": 1.98464992934383,
+        "F": 1.31348758752285,
+        "p": 0.263206100087307,
+        "n": 15529
+      }
+    }
+  },
+  "delitos_separados": {
+    "lisa": {
+      "Homicidio doloso": {
+        "moran": 0.549190301710858,
+        "cuenta": {
+          "HH": 344,
+          "LL": 382,
+          "LH": 39,
+          "HL": 39
+        },
+        "cuenta_fdr": {
+          "HH": 221,
+          "LL": 185,
+          "LH": 7,
+          "HL": 9
+        }
+      },
+      "Extorsión": {
+        "moran": 0.380848092145474,
+        "cuenta": {
+          "HH": 252,
+          "LL": 346,
+          "LH": 55,
+          "HL": 73
+        },
+        "cuenta_fdr": {
+          "HH": 113,
+          "LL": 136,
+          "LH": 16,
+          "HL": 14
+        }
+      },
+      "Secuestro": {
+        "moran": 0.367532358171308,
+        "cuenta": {
+          "HH": 183,
+          "LL": 341,
+          "LH": 65,
+          "HL": 48
+        },
+        "cuenta_fdr": {
+          "HH": 78,
+          "LL": 103,
+          "LH": 19,
+          "HL": 11
+        }
+      },
+      "Robo en carreteras con violencia": {
+        "moran": 0.441739545615992,
+        "cuenta": {
+          "HH": 214,
+          "LL": 385,
+          "LH": 59,
+          "HL": 12
+        },
+        "cuenta_fdr": {
+          "HH": 130,
+          "LL": 209,
+          "LH": 16,
+          "HL": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+"script","comprobacion","resultado","detalle"
+"02_panel_sesnsp_estatal","Panel completo: 32 entidades x 21 años, sin celdas repetidas","pasa",""
+"02_panel_sesnsp_estatal","Población asignada a todas las celdas","pasa",""
+"02_panel_sesnsp_estatal","Ningún conteo de delitos negativo","pasa",""
+"02_panel_sesnsp_estatal","Cada tasa estandarizada tiene media 0 y d.e. 1 en el panel","pasa",""
+"02_panel_sesnsp_estatal","Años sin registro nacional de robo en carreteras (entran como cero en el índice)","informativo","(1997-2001)"
+"02_panel_sesnsp_estatal","Correlación media entre los cuatro delitos estandarizados, 2002-2017","informativo","(0.09; mínima -0.07)"
+"02_panel_sesnsp_estatal","Varianza que explica el primer componente principal de los cuatro delitos","informativo","(34%; cargas homicidio 0.61, extorsion 0.56, secuestro 0.55, robo_carr 0.12)"

@@ -1,0 +1,6 @@
+"script","comprobacion","resultado","detalle"
+"12_conglomerados","R2 del agrupamiento entre 0 y 1 y no decreciente en k (Ward es jerárquico: cada corte refina al anterior)","pasa",""
+"12_conglomerados","Las trayectorias están estandarizadas dentro de cada entidad","pasa",""
+"12_conglomerados","Los conglomerados cubren las 32 entidades sin traslape","pasa",""
+"12_conglomerados","Correlación cofenética entre 0 y 1 y siluetas entre -1 y 1","pasa",""
+"12_conglomerados","Silueta máxima de Ward y su k","informativo","(0.234 con k = 4; < 0.25 indica estructura débil)"

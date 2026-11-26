@@ -1,0 +1,42 @@
+
+==============================================================================
+12. CONGLOMERADOS DE TRAYECTORIAS
+==============================================================================
+  Matriz: 32 entidades x 21 años (1997-2017)
+  Ward. Correlación cofenética: 0.603
+  k=2: silueta Ward 0.220  k-medias 0.237  tamaños Ward 18/14
+  k=3: silueta Ward 0.231  k-medias 0.224  tamaños Ward 14/11/7
+  k=4: silueta Ward 0.234  k-medias 0.237  tamaños Ward 14/11/5/2
+  k=5: silueta Ward 0.226  k-medias 0.175  tamaños Ward 14/11/5/1/1
+  k=6: silueta Ward 0.218  k-medias 0.167  tamaños Ward 14/6/5/5/1/1
+  k=7: silueta Ward 0.157  k-medias 0.170  tamaños Ward 8/6/6/5/5/1/1
+  k=8: silueta Ward 0.149  k-medias 0.167  tamaños Ward 8/6/6/5/3/2/1/1
+  Rand ajustado Ward vs k-medias: 0.706; estabilidad media 0.763, p5 0.400
+  DBSCAN eps=2.5: 2 grupo(s), 16 entidades como ruido
+  DBSCAN eps=3.0: 1 grupo(s), 12 entidades como ruido
+  DBSCAN eps=3.5: 2 grupo(s), 7 entidades como ruido
+  DBSCAN eps=4.0: 1 grupo(s), 3 entidades como ruido
+  Suma de cuadrados total (referencia k = 1): 414.1
+  k=1  WSS   414.1  R2 0.000  Calinski-Harabasz   —    Davies-Bouldin   —  
+  k=2  WSS   306.4  R2 0.260  Calinski-Harabasz  10.54  Davies-Bouldin 1.569
+  k=3  WSS   258.3  R2 0.376  Calinski-Harabasz   8.75  Davies-Bouldin 1.707
+  k=4  WSS   223.9  R2 0.459  Calinski-Harabasz   7.93  Davies-Bouldin 1.338
+  k=5  WSS   198.6  R2 0.520  Calinski-Harabasz   7.32  Davies-Bouldin 1.002
+  k=6  WSS   173.8  R2 0.580  Calinski-Harabasz   7.19  Davies-Bouldin 1.028
+  k=7  WSS   155.3  R2 0.625  Calinski-Harabasz   6.94  Davies-Bouldin 1.228
+  k=8  WSS   139.1  R2 0.664  Calinski-Harabasz   6.78  Davies-Bouldin 1.109
+  [pasa   ] R2 del agrupamiento entre 0 y 1 y no decreciente en k (Ward es jerárquico: cada corte refina al anterior) 
+  Pico de la trayectoria común: 2017; picos de los regímenes: 2010, 2017, 1997 (amplitud 20 años)
+  DBSCAN municipal (533 municipios) eps=0.8: 2 grupo(s), 96% como ruido
+  DBSCAN municipal (533 municipios) eps=1.0: 2 grupo(s), 70% como ruido
+  DBSCAN municipal (533 municipios) eps=1.2: 3 grupo(s), 44% como ruido
+  Conglomerado 1 (14 entidades) pico 2010, intensidad media +0.304: BC, Coah, Chih, CDMX, Dgo, Gto, Hgo, Jal, Mich, Mor, Nay, QR, SLP, Sin
+  Conglomerado 2 (11 entidades) pico 2017, intensidad media +0.233: BCS, Camp, Col, Gro, Méx, NL, Pue, Tamps, Tlax, Ver, Zac
+  Conglomerado 3 (7 entidades) pico 1997, intensidad media -0.126: Ags, Chis, Oax, Qro, Son, Tab, Yuc
+  Cluster 1 (peak 2010)        b3 +0.0894 (0.0357)  n 8210  p perm 0.165
+  Cluster 2 (peak 2017)        b3 -0.0356 (0.0131)  n 5019  p perm 0.364
+  Cluster 3 (peak 1997)        b3 -0.0876 (0.0594)  n 2329  p perm 0.452
+  [pasa   ] Las trayectorias están estandarizadas dentro de cada entidad 
+  [pasa   ] Los conglomerados cubren las 32 entidades sin traslape 
+  [pasa   ] Correlación cofenética entre 0 y 1 y siluetas entre -1 y 1 
+  [diagnóstico] Silueta máxima de Ward y su k (0.234 con k = 4; < 0.25 indica estructura débil)

@@ -1,0 +1,7 @@
+"script","comprobacion","resultado","detalle"
+"99_resumen_y_validaciones","El renglón SESNSP del cuadro de tres definiciones es el modelo estatal principal","pasa",""
+"99_resumen_y_validaciones","El rango de activos dentro de la lista de desenlaces reproduce el diseño principal","pasa",""
+"99_resumen_y_validaciones","El diseño estatal dentro de la lista de desenlaces reproduce el modelo estatal principal","pasa",""
+"99_resumen_y_validaciones","Las muestras municipales de los distintos módulos coinciden","pasa",""
+"99_resumen_y_validaciones","Diseño principal estimado en el módulo espacial (municipios del mapa) frente al módulo 14","informativo","(b3 -0.0322 frente a -0.0322)"
+"99_resumen_y_validaciones","El efecto en p25 está entre los efectos en p10 y p90 (el perfil es lineal en el percentil)","pasa",""

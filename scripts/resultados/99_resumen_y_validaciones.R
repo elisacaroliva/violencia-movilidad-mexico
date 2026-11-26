@@ -1,0 +1,85 @@
+# =============================================================================
+# 99_resumen_y_validaciones.R — reúne los resultados y las comprobaciones
+# =============================================================================
+# Propósito
+#   1. Juntar los resultados de cada módulo en output/resultados.json, la
+#      fuente de todas las cifras del artículo. Ninguna cifra del texto debe
+#      escribirse a mano.
+#   2. Revisar la consistencia ENTRE módulos: que dos scripts que estiman lo
+#      mismo por caminos distintos lleguen al mismo número. Si no coinciden, hay
+#      un error de programación, no un hallazgo.
+#   3. Juntar en output/tablas/comprobaciones.csv las comprobaciones que hizo
+#      cada script (propiedades que deben cumplirse por construcción y
+#      diagnósticos estadísticos del método) y decir cuántas piden revisión.
+#   4. Escribir un resumen de los resultados principales en
+#      output/tablas/resumen_resultados.csv.
+# =============================================================================
+source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
+iniciar_log()
+titulo("99. RESUMEN Y COMPROBACIONES")
+
+# ------------------------------------------------------------- 1. reunir
+RR <- list()
+for (f in list.files(RUTAS$resultados, pattern = "\\.rds$", full.names = TRUE)) {
+  x <- readRDS(f)
+  for (k in names(x)) RR[[k]] <- if (is.list(RR[[k]]) && is.list(x[[k]])) modifyList(RR[[k]], x[[k]]) else x[[k]]
+}
+jsonlite::write_json(RR, file.path(RAIZ, "output", "resultados.json"), auto_unbox = TRUE, digits = NA,
+                     pretty = TRUE, null = "null", na = "null")
+registrar(sprintf("  Módulos reunidos: %s", paste(names(RR), collapse = ", ")))
+
+# ------------------------------------------- 2. consistencia entre módulos
+titulo("CONSISTENCIA ENTRE MÓDULOS")
+if (!is.null(RR$inegi$medidas) && !is.null(RR$principal)) {
+  comprobar("El renglón SESNSP del cuadro de tres definiciones es el modelo estatal principal",
+            abs(RR$inegi$medidas[["SESNSP cuatro delitos"]]$b3 - RR$principal[[1]]$b3) < 1e-10)
+}
+if (!is.null(RR$desenlaces_alternativos) && !is.null(RR$municipal_inegi)) {
+  d1 <- RR$desenlaces_alternativos$mun_aumento$desenlaces[[1]]
+  comprobar("El rango de activos dentro de la lista de desenlaces reproduce el diseño principal",
+            abs(d1$b3 / 100 - RR$municipal_inegi$estimaciones$aum$b3) < 1e-8)
+  d2 <- RR$desenlaces_alternativos$estatal$desenlaces[[1]]
+  comprobar("El diseño estatal dentro de la lista de desenlaces reproduce el modelo estatal principal",
+            abs(d2$b3 / 100 - RR$principal[[1]]$b3) < 1e-8)
+}
+if (!is.null(RR$terciles_origen) && !is.null(RR$municipal_inegi)) {
+  comprobar("Las muestras municipales de los distintos módulos coinciden",
+            RR$municipal_inegi$n == nrow(leer_limpio("muestra_municipal")))
+}
+if (!is.null(RR$espacial$derrames) && !is.null(RR$municipal_inegi)) {
+  diagnostico("Diseño principal estimado en el módulo espacial (municipios del mapa) frente al módulo 14",
+              sprintf("(b3 %.4f frente a %.4f)", RR$espacial$derrames$propio$terminos$D_aum$b3, RR$municipal_inegi$estimaciones$aum$b3))
+}
+if (!is.null(RR$movilidad_absoluta) && !is.null(RR$principal)) {
+  comprobar("El efecto en p25 está entre los efectos en p10 y p90 (el perfil es lineal en el percentil)",
+            {e <- sapply(RR$movilidad_absoluta$por_percentil, `[[`, "efecto"); e[2] >= min(e[1], e[5]) && e[2] <= max(e[1], e[5])})
+}
+
+# --------------------------------------- 3. juntar todas las comprobaciones
+escribir_log("99_resumen_y_validaciones")       # guarda las comprobaciones de este script
+arch <- list.files(file.path(RUTAS$logs, "comprobaciones"), pattern = "\\.csv$", full.names = TRUE)
+CP <- do.call(rbind, lapply(arch, read.csv))
+guardar_tabla(CP, "comprobaciones")
+titulo("RESUMEN DE COMPROBACIONES")
+print(table(CP$script, CP$resultado))
+rev <- CP[CP$resultado == "revisar", ]
+registrar(sprintf("\n  Comprobaciones: %d pasan, %d por revisar, %d diagnósticos informativos",
+                  sum(CP$resultado == "pasa"), nrow(rev), sum(CP$resultado == "informativo")))
+if (nrow(rev)) { registrar("  Por revisar:"); for (i in seq_len(nrow(rev))) registrar("   - ", rev$script[i], ": ", rev$comprobacion[i], " ", rev$detalle[i]) }
+
+# ------------------------------------------------- 4. resumen de resultados
+fila <- function(etq, x, b = "b3", se = "se") if (!is.null(x)) data.frame(resultado = etq, estimacion = x[[b]], ee = x[[se]]) else NULL
+res <- rbind(
+  fila("Estatal: b3 (cambio de la pendiente por d.e. de intensidad)", RR$principal[[1]]),
+  fila("Estatal: efecto en el percentil 25 (puntos de rango)", RR$movilidad_absoluta$por_percentil[[2]], "efecto", "se"),
+  fila("Municipal INEGI, aumento: b3", RR$municipal_inegi$estimaciones$aum),
+  fila("Municipal INEGI, aumento: efecto en p25", RR$municipal_inegi$estimaciones$aum, "p25", "se_p25"),
+  fila("Municipal INEGI, nivel: b3", RR$municipal_inegi$estimaciones$niv),
+  fila("Municipal SESNSP, tasa: b3", RR$municipal_inegi$estimaciones$ses),
+  fila("Placebo con violencia 1990-2006: efecto en p25", RR$municipal_inegi$estimaciones$placebo_pre, "p25", "se_p25"))
+if (!is.null(res)) {
+  res$ic_bajo <- res$estimacion - 1.96 * res$ee; res$ic_alto <- res$estimacion + 1.96 * res$ee
+  guardar_tabla(res, "resumen_resultados")
+  print(res, digits = 3, row.names = FALSE)
+}
+escribir_log("99_resumen_y_validaciones")

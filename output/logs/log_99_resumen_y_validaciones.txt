@@ -1,0 +1,21 @@
+
+==============================================================================
+99. RESUMEN Y COMPROBACIONES
+==============================================================================
+  Módulos reunidos: bosque_causal, conglomerados, desenlaces_alternativos, espacial, espacial2, delitos_separados, semilla, muestra, descriptivas, principal, capas, potencia, permutacion, evento_estatal, heterogeneidad, primera_etapa, corr_entidades, pendiente_por_cohorte, movilidad_absoluta, indices_alternativos, inegi, municipal, municipal_inegi, complementos, recesion, redatado, terciles_origen, transiciones, cotejo_ceey
+
+==============================================================================
+CONSISTENCIA ENTRE MÓDULOS
+==============================================================================
+  [pasa   ] El renglón SESNSP del cuadro de tres definiciones es el modelo estatal principal 
+  [pasa   ] El rango de activos dentro de la lista de desenlaces reproduce el diseño principal 
+  [pasa   ] El diseño estatal dentro de la lista de desenlaces reproduce el modelo estatal principal 
+  [pasa   ] Las muestras municipales de los distintos módulos coinciden 
+  [diagnóstico] Diseño principal estimado en el módulo espacial (municipios del mapa) frente al módulo 14 (b3 -0.0322 frente a -0.0322)
+  [pasa   ] El efecto en p25 está entre los efectos en p10 y p90 (el perfil es lineal en el percentil) 
+
+==============================================================================
+RESUMEN DE COMPROBACIONES
+==============================================================================
+
+  Comprobaciones: 68 pasan, 0 por revisar, 28 diagnósticos informativos

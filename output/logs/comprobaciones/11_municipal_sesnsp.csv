@@ -1,0 +1,4 @@
+"script","comprobacion","resultado","detalle"
+"11_municipal_sesnsp","Las medidas intraestatales (tasa y conteo) tienen media cero dentro de cada entidad","pasa",""
+"11_municipal_sesnsp","Dosis municipal cero para quienes cumplieron 18 antes de 2007","pasa",""
+"11_municipal_sesnsp","Varianza de la dosis municipal que no absorben los efectos fijos","informativo","(96.0%)"

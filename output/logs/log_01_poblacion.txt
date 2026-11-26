@@ -1,0 +1,15 @@
+
+==============================================================================
+01. POBLACIÓN A MITAD DE AÑO (CONAPO)
+==============================================================================
+  Población municipal leída de 3_Indicadores_Dem_00_RM.xlsx
+  Población estatal: POB_MIT_ENT de la reconstrucción municipal (1990-2040) y conciliación estatal fuera de ese periodo
+  [pasa   ] Una sola población por entidad y año 
+  [pasa   ] Población estatal positiva en 1997-2017 
+  [pasa   ] Las 32 entidades tienen población en cada año 1990-2017 
+  [diagnóstico] Diferencia entre las dos series estatales de CONAPO, 1990-2017 (máxima 0.00%, mediana 0.00%)
+  Población municipal: 2475 municipios, 1990-2040
+  [pasa   ] Una sola población por municipio y año 
+  [pasa   ] Panel municipal balanceado (todos los municipios en todos los años) 
+  [pasa   ] Población municipal positiva 
+  [pasa   ] La suma de los municipios reproduce la población de cada entidad (diferencia < 0.5%) (diferencia máxima 0.000%)

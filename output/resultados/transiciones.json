@@ -1,0 +1,154 @@
+{
+  "complementos": {
+    "padre_estatal": {
+      "negocio": {
+        "n": 5243,
+        "b3": -0.0546291208504335,
+        "se": 0.051305125595752,
+        "p25": -0.509109318609519,
+        "se_p25": 1.49238693056088
+      },
+      "asalariado": {
+        "n": 6567,
+        "b3": 0.0419300818014834,
+        "se": 0.0382760713489603,
+        "p25": -0.256289519255217,
+        "se_p25": 2.25096089647386
+      },
+      "jornalero": {
+        "n": 1254,
+        "b3": -0.0787855963606528,
+        "se": 0.0995109698573932,
+        "p25": 2.75854815881768,
+        "se_p25": 1.33775957344531
+      }
+    },
+    "ceey": {
+      "publicado": {
+        "norte_bajo_no_supera": 37,
+        "sur_bajo_no_supera": 64,
+        "mujeres_alto_permanece": 47,
+        "hombres_alto_permanece": 53
+      },
+      "nuestro": {
+        "norte_bajo_no_supera": 17.4532417746181,
+        "sur_bajo_no_supera": 61.2879693133037,
+        "mujeres_alto_permanece": 47.9564868779121,
+        "hombres_alto_permanece": 58.4138151012943,
+        "nacional_bajo_permanece": 49.2911827946254,
+        "nacional_bajo_llega_alto": 2.14524490642815
+      },
+      "n": {
+        "norte_bajo_no_supera": 195,
+        "sur_bajo_no_supera": 1326,
+        "mujeres_alto_permanece": 1990,
+        "hombres_alto_permanece": 2040,
+        "nacional_bajo_permanece": 2669,
+        "nacional_bajo_llega_alto": 2669
+      },
+      "fuente": "CEEY, boletín de prensa del 30 de junio de 2025, Informe de Movilidad Social en México 2025",
+      "definicion": "Toda la ESRU-EMOVI 2023 (25 a 64 años); quintiles del índice de activos dentro de cada cohorte; región a los 14 años"
+    }
+  },
+  "transiciones": {
+    "modelos": [
+      {
+        "etiq": "Quedarse en el quintil más bajo (origen Q1)",
+        "b": -0.0280454616541344,
+        "se": 0.0384465504618935,
+        "t": -0.729466267251513,
+        "n": 2237
+      },
+      {
+        "etiq": "Quedarse en el quintil más alto (origen Q5)",
+        "b": 0.0432840445070147,
+        "se": 0.0496479188959782,
+        "t": 0.871819916514586,
+        "n": 3492
+      }
+    ],
+    "tipo_de_cambio": 0.488300234008115,
+    "celdas": 45,
+    "emd_pendiente": 0.220459327675671,
+    "emd_pct": 0.339070768529485
+  },
+  "cotejo_ceey": {
+    "publicado": {
+      "nacional_q1_sigue": 50,
+      "norte_q1_sigue": 37,
+      "centro_norte_q1_sigue": 31,
+      "sur_q1_sigue": 64,
+      "nacional_q1_llega_q5": 2,
+      "mujeres_q5_sigue": 47,
+      "hombres_q5_sigue": 53
+    },
+    "variantes": {
+      "A": {
+        "cifras": {
+          "nacional_q1_sigue": 49.2911827946254,
+          "nacional_q1_llega_q5": 2.14524490642815,
+          "norte_q1_sigue": 17.4532417746181,
+          "centro_norte_q1_sigue": 26.0880657766448,
+          "sur_q1_sigue": 61.2879693133037,
+          "mujeres_q5_sigue": 47.9564868779121,
+          "hombres_q5_sigue": 58.4138151012943
+        },
+        "n": {
+          "nacional_q1_sigue": 2669,
+          "nacional_q1_llega_q5": 2669,
+          "norte_q1_sigue": 195,
+          "centro_norte_q1_sigue": 249,
+          "sur_q1_sigue": 1326,
+          "mujeres_q5_sigue": 1990,
+          "hombres_q5_sigue": 2040
+        }
+      },
+      "B": {
+        "cifras": {
+          "nacional_q1_sigue": 46.547355824914,
+          "nacional_q1_llega_q5": 2.38303440650795,
+          "norte_q1_sigue": 15.8544558568346,
+          "centro_norte_q1_sigue": 31.7108865573557,
+          "sur_q1_sigue": 59.2024104924876,
+          "mujeres_q5_sigue": 47.4819390733612,
+          "hombres_q5_sigue": 57.4891575750174
+        },
+        "n": {
+          "nacional_q1_sigue": 2901,
+          "nacional_q1_llega_q5": 2901,
+          "norte_q1_sigue": 246,
+          "centro_norte_q1_sigue": 273,
+          "sur_q1_sigue": 1317,
+          "mujeres_q5_sigue": 2060,
+          "hombres_q5_sigue": 1964
+        }
+      },
+      "C": {
+        "cifras": {
+          "nacional_q1_sigue": 46.547355824914,
+          "nacional_q1_llega_q5": 2.38303440650795,
+          "norte_q1_sigue": 16.1731049704554,
+          "centro_norte_q1_sigue": 31.3080178452332,
+          "sur_q1_sigue": 64.1346331556933,
+          "mujeres_q5_sigue": 47.4819390733612,
+          "hombres_q5_sigue": 57.4891575750174
+        },
+        "n": {
+          "nacional_q1_sigue": 2901,
+          "nacional_q1_llega_q5": 2901,
+          "norte_q1_sigue": 305,
+          "centro_norte_q1_sigue": 286,
+          "sur_q1_sigue": 1194,
+          "mujeres_q5_sigue": 2060,
+          "hombres_q5_sigue": 1964
+        }
+      }
+    },
+    "definiciones": {
+      "A": "quintiles dentro de cohorte, región a los 14",
+      "B": "quintiles sobre toda la muestra, región a los 14",
+      "C": "quintiles sobre toda la muestra, región actual"
+    },
+    "fuente": "CEEY (2025), boletín del 30 de junio de 2025 y presentación del informe"
+  }
+}

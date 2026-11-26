@@ -1,0 +1,41 @@
+
+==============================================================================
+18. DOSIS REFECHADA CON EL AÑO DE QUIEBRE
+==============================================================================
+
+==============================================================================
+A. QUIEBRE DE CADA CONGLOMERADO
+==============================================================================
+  Conglomerado 1 (14 entidades): quiebre 2008 (segundo mejor 2009; diferencia de SSR 1.14), salto +1.30 d.e.
+  Conglomerado 2 (11 entidades): quiebre 2011 (segundo mejor 2012; diferencia de SSR 0.32), salto +1.47 d.e.
+  Conglomerado 3 (7 entidades): quiebre 2009 (segundo mejor 2008; diferencia de SSR 0.12), salto +0.43 d.e.
+
+==============================================================================
+B. QUIEBRE DE CADA ENTIDAD
+==============================================================================
+  Entidades por año de quiebre: 2001: 2; 2005: 1; 2007: 2; 2008: 9; 2009: 5; 2010: 3; 2011: 2; 2012: 2; 2013: 2; 2015: 4
+  Conglomerado 1: quiebres por entidad entre 2007 y 2013 (mediana 2008)
+  Conglomerado 2: quiebres por entidad entre 2010 y 2015 (mediana 2012)
+  Conglomerado 3: quiebres por entidad entre 2001 y 2012 (mediana 2007)
+  [diagnóstico] Entidades cuyo índice sube en su año de quiebre (29 de 32)
+
+==============================================================================
+C. TRIPLE DIFERENCIA CON CADA CALENDARIO
+==============================================================================
+  Calendario común 2007 (original)    b3 +0.0160 (0.0254)  t +0.63  EMD 10.9%  expuestos 32.4%
+  Refechada por conglomerado           b3 +0.0326 (0.0352)  t +0.92  EMD 15.2%  expuestos 26.8%
+  Refechada por entidad                b3 +0.0104 (0.0480)  t +0.22  EMD 20.7%  expuestos 27.2%
+  [pasa   ] Con el calendario común se reproduce la dosis original (intensidad 2007-2017 x fracción después de 2007) 
+
+==============================================================================
+D. ESTUDIO DE EVENTOS CON EL CALENDARIO POR CONGLOMERADO
+==============================================================================
+  <=1970   -0.0157 (0.0495)  sin exposición
+  1971-74  +0.0218 (0.0452)  sin exposición
+  1975-78  +0.0146 (0.0343)  sin exposición
+  1979-82  +0.0000 (0.0000)  referencia
+  1983-86  +0.0060 (0.0222)  sin exposición
+  1987-90  -0.0202 (0.0370)
+  1991-94  +0.0334 (0.0477)
+  1995-98  +0.0038 (0.0415)
+  Tendencias previas (<=1970, 1971-74, 1975-78, 1983-86): F = 0.37, p = 0.828

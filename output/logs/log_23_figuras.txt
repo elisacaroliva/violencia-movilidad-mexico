@@ -1,0 +1,16 @@
+
+==============================================================================
+23. FIGURAS
+==============================================================================
+  figura_1_delitos.png
+  figura_2_exposicion.png
+  figura_3_evento.png
+  figura_4_conglomerados.png
+  figura_5_lisa_bivariado.png
+  figura_G1_lisa_violencia.png
+  figura_G2_lisa_cuatro_delitos.png
+  figura_G3_lisa_delitos_separados.png
+  figura_G4_lisa_movilidad.png
+  figura_G5_lisa_riqueza.png
+  figura_G6_bivariado_riqueza.png
+  [pasa   ] Se escribieron todas las figuras (11 archivos)

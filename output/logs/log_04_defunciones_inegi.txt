@@ -1,0 +1,15 @@
+
+==============================================================================
+04. HOMICIDIOS EN LAS ACTAS DE DEFUNCIÓN DEL INEGI
+==============================================================================
+  Archivos de defunciones encontrados: 31
+  Los paneles ya existen y están al día; no se recalculan.
+  Homicidios por año de ocurrencia (cotejar con las cifras publicadas por el INEGI):
+  1990: 11,502; 1991: 12,660; 1992: 13,771; 1993: 13,524; 1994: 15,661; 1995: 15,398; 1996: 14,353; 1997: 13,373; 1998: 13,553; 1999: 12,107; 2000: 10,653; 2001: 10,234; 2002: 10,037; 2003: 10,006; 2004:  9,367; 2005:  9,997; 2006: 10,433; 2007:  8,866; 2008: 14,273; 2009: 19,820; 2010: 26,131; 2011: 27,480; 2012: 25,951; 2013: 22,589; 2014: 19,682; 2015: 20,379; 2016: 24,678; 2017: 31,818; 2018: 34,479; 2019: 35,095; 2020: 34,963
+  El último año está incompleto: faltan las defunciones que se registrarán después.
+  [pasa   ] Homicidios para cada año de ocurrencia 1990-2020 
+  [pasa   ] Sin saltos de codificación: ningún año cambia más de 2 veces respecto del anterior (1990-2019) (cambio anual entre 0.85 y 1.61)
+  [pasa   ] Los homicidios con municipio válido nunca superan a los de su entidad 
+  [diagnóstico] Homicidios sin municipio de ocurrencia identificable, 1990-2017 (0.2%)
+  [diagnóstico] Homicidios con entidad de residencia válida respecto de los de ocurrencia, 1990-2017 (99.1%)
+  [diagnóstico] Proporción de homicidios de hombres de 15 a 39 años, 1990-2017 (57.2%)

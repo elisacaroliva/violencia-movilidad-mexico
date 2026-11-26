@@ -1,0 +1,82 @@
+
+==============================================================================
+A. MUESTRA
+==============================================================================
+  n = 17789 (analítica 15558), pendiente base 0.6502, d.e. intensidad 0.4053
+
+==============================================================================
+B. CUADRO 1 — ESTADÍSTICAS DESCRIPTIVAS (ponderadas)
+==============================================================================
+
+==============================================================================
+C. CUADRO 2 — RESULTADO PRINCIPAL
+==============================================================================
+  (1) Baseline                                       +0.0160   0.0254   +0.63   15558
+  (2) Excluding co-residents                         +0.0087   0.0236   +0.37   12705
+  (3) Including inter-state migrants                 +0.0036   0.0226   +0.16   17789
+  (4) Dose from intentional homicide only            +0.0103   0.0217   +0.47   15558
+  (5) Clustering by birth year instead of state      +0.0160   0.0247   +0.65   15558
+  [pasa   ] Dosis y rango x dosis estimables (no colineales con los efectos fijos) 
+  [pasa   ] Residuo ponderado con media cero (la constante está en el modelo) 
+  [pasa   ] Cada encuestado pertenece a una sola entidad de origen 
+  [diagnóstico] Conglomerados para los errores estándar (31 entidades; encuestados por entidad: mínimo 58, mediana 429, máximo 1490)
+  [diagnóstico] Varianza de la dosis que no absorben los efectos fijos (variación identificadora) (dosis 64.4%; rango x dosis 62.7%)
+  [diagnóstico] Equilibrio de la dosis: Escolaridad de los padres (coeficiente por d.e. de intensidad +0.211, ee 0.090, p = 0.019)
+  [diagnóstico] Equilibrio de la dosis: Origen rural (coeficiente por d.e. de intensidad -0.034, ee 0.026, p = 0.196)
+  [diagnóstico] Equilibrio de la dosis: Mujer (coeficiente por d.e. de intensidad +0.039, ee 0.032, p = 0.218)
+
+==============================================================================
+D. CAMINO DE ESPECIFICACIÓN
+==============================================================================
+  (1) No controls                                        +0.0299   0.0382   +0.78
+  (2) + state and birth-year fixed effects               -0.0007   0.0296   -0.02
+  (3) + state x origin rank                              +0.0459   0.0199   +2.31
+  (4) + birth-year x origin rank (full model)            +0.0160   0.0254   +0.63
+  [pasa   ] La última capa del camino de especificación es el modelo principal 
+
+==============================================================================
+E. POTENCIA
+==============================================================================
+  EMD = 0.0712 = 10.9% de la pendiente base
+
+==============================================================================
+F. INFERENCIA POR PERMUTACIÓN (reasignación de la intensidad entre entidades)
+==============================================================================
+  b3 = +0.0160   p de permutación = 0.623   nulo 95% = [-0.0621, +0.0627]
+  [pasa   ] La permutación reproduce el b3 del modelo (misma estimación por Frisch-Waugh-Lovell) 
+  [diagnóstico] Distribución de b3 bajo reasignaciones al azar de la intensidad (media +0.0004, d.e. 0.0321; la d.e. es comparable al error agrupado 0.0254)
+
+==============================================================================
+G. ESTUDIO DE EVENTOS (referencia: nacidos 1979-82)
+==============================================================================
+  Prueba conjunta de tendencias previas: F = 0.422  p = 0.791
+  [pasa   ] Hay al menos dos grupos previos al repunte para probar tendencias previas (<=1970, 1971-74, 1975-78, 1983-86)
+  [pasa   ] El grupo de referencia del estudio de eventos no tiene dosis 
+
+==============================================================================
+H. HETEROGENEIDAD
+==============================================================================
+  Women                                              +0.0358   0.0262   +1.37    8636
+  Men                                                +0.0193   0.0500   +0.39    6922
+  Rural origin                                       +0.0278   0.0394   +0.71    4471
+  Urban origin                                       +0.0118   0.0227   +0.52   11087
+  Origin in Q1-Q2                                    -0.1066   0.1050   -1.02    4840
+  Origin in Q4-Q5                                    +0.0041   0.0910   +0.05    7271
+  Outcome: schooling rank                            +0.0345   0.0377   +0.91   15558
+
+==============================================================================
+I. PRIMERA ETAPA
+==============================================================================
+  Years of schooling                         +0.0322   0.1947
+  Destination asset index (level)            -0.0282   0.1176
+  Inter-state migration                      +0.0088   0.0138
+
+==============================================================================
+J. COMPARACIONES SIMPLES: ENTRE ENTIDADES Y ENTRE COHORTES
+==============================================================================
+  Correlación pendiente-intensidad: -0.345 [-0.628, +0.017], 30 entidades
+
+==============================================================================
+K. EFECTO SOBRE EL RANGO ESPERADO POR PERCENTIL DE ORIGEN
+==============================================================================
+  Ventana 14-17 (Sharkey): p25 -0.74 (0.75)

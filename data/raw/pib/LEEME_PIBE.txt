@@ -1,0 +1,18 @@
+Fuente: INEGI. Sistema de Cuentas Nacionales de México. Producto Interno Bruto
+por Entidad Federativa (PIBE), año base 2018, serie 2003-2024, cifras revisadas.
+Publicado (modificado) el 2 de julio de 2026.
+Página: https://www.inegi.org.mx/programas/pibent/2018/ (sección Datos abiertos)
+Archivo original: conjunto_de_datos_pibe_csv.zip ->
+  conjunto_de_datos/conjunto_de_datos_pibe_actividad_pibe2024_r.csv
+Descargado el 25 de noviembre de 2026. Se conservan el encabezado y todos los
+renglones de datos del archivo original (los saltos de línea pasan de CRLF a LF).
+
+Contenido: PIB a precios de mercado (PIBPM) por entidad y año, en varias
+unidades: millones de pesos a precios de 2018 (valores constantes), millones de
+pesos corrientes, estructura porcentual, variación anual, contribución a la
+variación nacional, índice de volumen físico e índice de precios implícitos.
+El análisis usa los renglones "Millones de pesos a precios de 2018".
+
+Notas del tabulado (INEGI): <R> = cifras revisadas; <C1> = códigos derivados
+del SCN 2008, modificados para el SCN de México; la suma de los parciales puede
+no coincidir con el total por redondeo.

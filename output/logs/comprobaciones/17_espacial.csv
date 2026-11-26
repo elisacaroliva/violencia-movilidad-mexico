@@ -1,0 +1,4 @@
+"script","comprobacion","resultado","detalle"
+"17_espacial","Matriz de vecindad estandarizada por renglón (cada renglón suma 1)","pasa",""
+"17_espacial","Ningún municipio queda sin vecinos","pasa",""
+"17_espacial","La distribución de permutación de Moran está centrada en su valor esperado -1/(n-1)","pasa","(media -0.0003, esperado -0.0004)"

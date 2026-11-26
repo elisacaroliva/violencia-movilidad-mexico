@@ -1,0 +1,24 @@
+
+==============================================================================
+03. ESRU-EMOVI 2023: ÍNDICES, RANGOS, DOSIS Y MUESTRA
+==============================================================================
+  Entrevistas: 17,843
+  Índice de origen: 43 reactivos, 21.0% de la varianza en el primer componente
+  Índice de destino: 40 reactivos, 16.1% de la varianza
+  Con entidad a los 14 en el país y rangos válidos: 17,789
+  Muestra analítica (viven en su entidad de los 14): 15,558 en 31 entidades, nacidos 1959-1998
+  Entidades sin observaciones: 29
+  Pendiente rango-rango base: 0.6502
+  D.e. de la intensidad entre las entidades de la muestra: 0.4053
+  Con alguna exposición (fracción > 0): 32.4%
+  [pasa   ] Rangos de origen y destino estrictamente entre 0 y 1 
+  [pasa   ] Cada quintil de origen agrupa cerca de 20% de la población de su cohorte (entre 15% y 25%) (rango 0.198-0.201)
+  [pasa   ] El rango medio ponderado es 0.5 en cada cohorte 
+  [pasa   ] El primer componente explica más varianza que un reactivo promedio (origen y destino) 
+  [pasa   ] Índice orientado: más activos, rango más alto (correlación con el número de reactivos poseídos > 0) 
+  [pasa   ] Fracción de la ventana entre 0 y 1 y no decreciente con el año de nacimiento 
+  [pasa   ] Dosis cero para todos los nacidos antes de 1989 
+  [pasa   ] Una sola intensidad por entidad 
+  [pasa   ] Escolaridad entre 0 y 18 años 
+  [diagnóstico] Flujo de la muestra (entrevistas 17843; con entidad a los 14 en el país 17789; muestra analítica 15558)
+  [diagnóstico] Faltantes en la escolaridad del padre más escolarizado (24.1% de la muestra)

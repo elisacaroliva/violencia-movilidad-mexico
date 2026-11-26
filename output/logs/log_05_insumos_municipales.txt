@@ -1,0 +1,27 @@
+
+==============================================================================
+05. INSUMOS MUNICIPALES
+==============================================================================
+  Muestra municipal: 15,529 personas en 821 municipios de origen
+  Encuestados por municipio: mediana 9, máximo 363
+  D.e. de la medida SESNSP: total 1.00, dentro de la entidad 0.71 (50% de la varianza es intraestatal)
+  Tasas del INEGI para 2475 municipios. Mediana 1990-2006: 8.6; 2007-2017: 10.5
+  Municipios sin un solo homicidio en 1990-2006: 155
+  Correlación entre los log de las tasas de los dos periodos: +0.550
+  Encuestados de la muestra municipal sin tasa del INEGI: 0
+  Mapa: 2469 municipios (marco geoestadístico 2020)
+  Municipios del mapa sin población de CONAPO: 0
+  homicidio  registros 2011-2017: 135,182
+  extorsion  registros 2011-2017: 42,395
+  secuestro  registros 2011-2017: 8,546
+  robo_carr  registros 2011-2017: 16,833
+  Correlación del índice de cuatro delitos con el homicidio INEGI: nivel +0.51, aumento +0.28
+  [pasa   ] Medida SESNSP estandarizada en la muestra (media 0, d.e. 1) 
+  [pasa   ] La desviación intraestatal tiene media cero dentro de cada entidad 
+  [pasa   ] Tasas del INEGI no negativas 
+  [diagnóstico] Encuestados de la muestra municipal con tasa del INEGI (100.0%)
+  [diagnóstico] Correlación entre la tasa del SESNSP 2011-2017 y la del INEGI 2007-2017 (log, encuestados) (0.84)
+  [pasa   ] Bayes empírico: cada tasa suavizada queda entre la tasa cruda y la media nacional 
+  [pasa   ] Bayes empírico: el suavizado es mayor en municipios pequeños (correlación entre población y ajuste < 0) 
+  [pasa   ] Índice de cuatro delitos: cada componente con media 0 y d.e. poblacional 1 
+  [diagnóstico] Municipios del mapa sin homicidios registrados en 2007-2017 (207 de 2469)

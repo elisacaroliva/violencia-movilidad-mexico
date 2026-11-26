@@ -1,0 +1,70 @@
+
+==============================================================================
+22. BOSQUE CAUSAL: HETEROGENEIDAD DEL EFECTO MUNICIPAL
+==============================================================================
+  [pasa   ] Residuos de la variable de destino ortogonales a los efectos fijos (ponderados) 
+  [pasa   ] Ningún municipio aparece en más de un pliegue 
+  15,529 personas en 821 municipios; pliegues de 3106/3106/3106/3106/3105 personas
+
+==============================================================================
+MEDIDA: INEGI, aumento sobre 1990-2006
+==============================================================================
+  Efecto promedio (MCO sobre residuos): -0.90 (0.64) puntos de rango por d.e.
+  Efecto predicho: d.e. 1.14; p5 -2.99; p95 +0.86
+  Calibración: heterogeneidad +0.354 (ee 0.744 por municipio, 0.881 por entidad); media +0.162 (0.740)
+  GATES por quintil del efecto predicho: Q1 -2.47 (1.49)  Q2 -0.18 (1.36)  Q3 -1.54 (1.23)  Q4 +0.85 (1.47)  Q5 -1.41 (1.48)
+  Q5 - Q1: +1.06 (2.19)
+    Rango de origen                        Q1 0.709  Q5 0.396  todos 0.505
+    Mujer                                  Q1 0.433  Q5 0.555  todos 0.516
+    Origen rural                           Q1 0.352  Q5 0.244  todos 0.317
+    Escolaridad de los padres              Q1 9.199  Q5 7.935  todos 8.861
+    Escolaridad de los padres ignorada     Q1 0.186  Q5 0.283  todos 0.235
+    Tamaño de localidad a los 14          Q1 3.844  Q5 3.189  todos 3.412
+    Padre con negocio propio               Q1 0.260  Q5 0.501  todos 0.356
+    Padre asalariado                       Q1 0.578  Q5 0.227  todos 0.416
+    Padre jornalero                        Q1 0.050  Q5 0.099  todos 0.088
+    Padre con seguridad social             Q1 0.069  Q5 0.055  todos 0.063
+    Habla lengua indígena                 Q1 0.064  Q5 0.048  todos 0.063
+  Efecto por decil de origen: 1 -2.2  2 -0.1  3 -1.0  4 +2.5  5 +0.6  6 -1.7  7 -0.2  8 -3.3  9 -3.1  10 -1.0
+    permutación 25 de 200
+    permutación 50 de 200
+    permutación 75 de 200
+    permutación 100 de 200
+    permutación 125 de 200
+    permutación 150 de 200
+    permutación 175 de 200
+    permutación 200 de 200
+  Permutación (200): p heterogeneidad 0.350; p Q5-Q1 0.255; p dispersión 0.115
+  Importancia de las características: Rango de origen 0.49; Escolaridad de los padres 0.15; Tamaño de localidad a los 14 0.11; Padre asalariado 0.06; Mujer 0.05; Padre con seguridad social 0.05; Padre con negocio propio 0.04; Origen rural 0.03; Escolaridad de los padres ignorada 0.02; Padre jornalero 0.00; Habla lengua indígena 0.00
+
+==============================================================================
+MEDIDA: INEGI, nivel 2007-17
+==============================================================================
+  Efecto promedio (MCO sobre residuos): +0.45 (0.58) puntos de rango por d.e.
+  Efecto predicho: d.e. 0.78; p5 -1.01; p95 +1.45
+  Calibración: heterogeneidad -1.083 (ee 0.721 por municipio, 0.863 por entidad); media +0.360 (1.267)
+  GATES por quintil del efecto predicho: Q1 +0.05 (1.22)  Q2 +2.52 (1.11)  Q3 +0.12 (1.42)  Q4 -0.54 (1.22)  Q5 +0.26 (1.45)
+  Q5 - Q1: +0.21 (1.82)
+    Rango de origen                        Q1 0.554  Q5 0.452  todos 0.505
+    Mujer                                  Q1 0.590  Q5 0.463  todos 0.516
+    Origen rural                           Q1 0.263  Q5 0.367  todos 0.317
+    Escolaridad de los padres              Q1 8.433  Q5 8.647  todos 8.861
+    Escolaridad de los padres ignorada     Q1 0.235  Q5 0.244  todos 0.235
+    Tamaño de localidad a los 14          Q1 3.211  Q5 3.685  todos 3.412
+    Padre con negocio propio               Q1 0.381  Q5 0.310  todos 0.356
+    Padre asalariado                       Q1 0.429  Q5 0.403  todos 0.416
+    Padre jornalero                        Q1 0.062  Q5 0.125  todos 0.088
+    Padre con seguridad social             Q1 0.073  Q5 0.076  todos 0.063
+    Habla lengua indígena                 Q1 0.086  Q5 0.049  todos 0.063
+  Efecto por decil de origen: 1 -0.8  2 +1.7  3 -0.7  4 +6.6  5 -0.7  6 -0.8  7 +1.2  8 -1.7  9 -1.4  10 +2.8
+    permutación 25 de 200
+    permutación 50 de 200
+    permutación 75 de 200
+    permutación 100 de 200
+    permutación 125 de 200
+    permutación 150 de 200
+    permutación 175 de 200
+    permutación 200 de 200
+  Permutación (200): p heterogeneidad 0.765; p Q5-Q1 0.470; p dispersión 0.750
+  Importancia de las características: Rango de origen 0.51; Escolaridad de los padres 0.17; Tamaño de localidad a los 14 0.09; Padre con seguridad social 0.07; Mujer 0.05; Padre asalariado 0.04; Padre con negocio propio 0.02; Origen rural 0.02; Escolaridad de los padres ignorada 0.02; Padre jornalero 0.00; Habla lengua indígena 0.00
+  [pasa   ] El efecto promedio sobre residuos reproduce el del modelo completo (Frisch-Waugh-Lovell) (-0.896620 frente a -0.896620)

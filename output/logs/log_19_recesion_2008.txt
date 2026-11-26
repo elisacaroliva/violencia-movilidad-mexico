@@ -1,0 +1,19 @@
+
+==============================================================================
+19. RECESIÓN DE 2008-2009 Y DOSIS DE VIOLENCIA
+==============================================================================
+  [pasa   ] PIB a precios constantes para las 32 entidades en 2007 y 2009 
+  [pasa   ] La suma de las entidades reproduce el PIB nacional (diferencia < 0.5% en cada año) (diferencia máxima 0.000%)
+  Caída del PIB 2007-2009: nacional 5.4%; por entidad (log x 100) de -8.4 a +23.6
+  Mayores contracciones: Coah 23.6%, Camp 17.5%, BC 16.7%, NL 8.3%, Ags 8.1%, Pue 7.7%
+  Correlación entre la contracción y la intensidad de violencia, 32 entidades: -0.085
+  [pasa   ] La exposición a la recesión está entre 0 y 2/9 y es cero para quien tenía más de 18 en 2008 
+  Con alguna exposición a la recesión: 29.4%; correlación entre las dos dosis: +0.119
+
+==============================================================================
+B. TRIPLE DIFERENCIA CON CONTROLES DE RECESIÓN
+==============================================================================
+  Sin control de recesión                         b3 +0.0160 (0.0254)  t +0.63  EMD 10.9%
+  + dosis de recesión                             b3 +0.0161 (0.0256)  t +0.63  EMD 11.0%
+  + dosis de recesión x rango de origen           b3 +0.0160 (0.0257)  t +0.62  EMD 11.1%
+  + caída del PIB x cohorte x rango (saturado)    b3 +0.0159 (0.0261)  t +0.61  EMD 11.2%

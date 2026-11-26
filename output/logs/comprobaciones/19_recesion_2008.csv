@@ -1,0 +1,4 @@
+"script","comprobacion","resultado","detalle"
+"19_recesion_2008","PIB a precios constantes para las 32 entidades en 2007 y 2009","pasa",""
+"19_recesion_2008","La suma de las entidades reproduce el PIB nacional (diferencia < 0.5% en cada año)","pasa","(diferencia máxima 0.000%)"
+"19_recesion_2008","La exposición a la recesión está entre 0 y 2/9 y es cero para quien tenía más de 18 en 2008","pasa",""
