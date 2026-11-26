@@ -15,11 +15,13 @@ Son públicas y ya están en su carpeta.
 | `geo/` | `mexico.zip` | Polígonos municipales del Marco Geoestadístico 2020 del INEGI en GeoJSON (repositorio público PhantomInsights/mexico-geojson, carpeta 2020) | Mapa de 2 469 municipios |
 | `pib/` | `conjunto_de_datos_pibe_actividad_pibe2024_r.csv` | INEGI, PIB por entidad federativa, base 2018, serie 2003-2024 (inegi.org.mx/programas/pibent/2018, datos abiertos) | Control por la recesión de 2008-2009 |
 
+Además, `data/insumos/defunciones/` trae los paneles de homicidios del INEGI ya agregados por entidad y municipio. Con ellos no hace falta descargar los microdatos de defunciones (ver la sección 3).
+
 ## Bases que hay que conseguir
 
 ### 1. ESRU-EMOVI 2023 (CEEY)
 
-Se distribuye a solicitud y no se puede redistribuir.
+Se distribuye a solicitud y no se puede redistribuir. Sin ella corre sólo la parte del análisis que usa fuentes públicas (ver el README).
 
 1. Entra a ceey.org.mx, sección de la Encuesta ESRU de Movilidad Social en México (ESRU-EMOVI), y llena el formulario de solicitud de la base 2023.
 2. Del paquete que envía el CEEY, copia `entrevistado_2023.dta` y `hogar_2023.dta` a `data/raw/emovi/`.
@@ -31,9 +33,9 @@ La usa sólo el análisis de migración entre municipios.
 1. Pídela al CEEY. Es una base con el folio de la entrevista, la entidad y el municipio de residencia actual.
 2. Guárdala como `data/raw/emovi_mun/ESRU_mun_2.dta`.
 
-### 3. Defunciones registradas del INEGI, 1990-2020 (1.9 GB)
+### 3. Defunciones registradas del INEGI, 1990-2020 (1.9 GB, opcional)
 
-Son públicas, pero pesan demasiado para el repositorio.
+Son públicas, pero pesan demasiado para el repositorio. **No hacen falta para correr el paquete:** sin ellas, el script 04 usa los paneles agregados de `data/insumos/defunciones/`. Descárgalas sólo si quieres reconstruir esos paneles desde el registro original.
 
 1. Entra a la página de Estadísticas de Defunciones Registradas del INEGI (inegi.org.mx/programas/edr), sección *Datos abiertos* o *Microdatos*.
 2. Descarga las bases en formato DBF:

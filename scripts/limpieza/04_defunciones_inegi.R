@@ -34,6 +34,10 @@
 #          a 39 por entidad y por municipio), más output/tablas/
 #          homicidios_nacionales_inegi.csv para cotejar con las cifras
 #          publicadas por el INEGI.
+#          Los mismos seis paneles se escriben en CSV en data/insumos/
+#          defunciones/. Son conteos agregados de una fuente pública y se
+#          distribuyen con el paquete: sin los 1.9 GB de microdatos, el script
+#          parte de ellos y todo lo demás corre igual.
 # El resultado se guarda y no se recalcula mientras los archivos no cambien.
 # =============================================================================
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
@@ -45,10 +49,18 @@ arch <- list.files(RUTAS$defunciones, pattern = "^defun.*\\.dbf$", recursive = T
                    full.names = TRUE, ignore.case = TRUE)
 arch <- arch[!duplicated(tolower(basename(arch)))]
 arch <- arch[order(tolower(basename(arch)))]
-if (length(arch) == 0) stop("No hay archivos DEFUNxx.dbf en data/raw/defunciones. Ver INSTRUCCIONES_DATOS.md")
-registrar(sprintf("  Archivos de defunciones encontrados: %d", length(arch)))
+PANELES <- c("entidad_ocurrencia", "entidad_residencia", "municipio_ocurrencia", "municipio_residencia",
+             "entidad_hombres_15_39", "municipio_hombres_15_39")
+dir_ins <- file.path(RUTAS$insumos, "defunciones")
+csv_ins <- file.path(dir_ins, paste0("homicidios_", PANELES, ".csv"))
 
-if (file.exists(salida) && file.mtime(salida) > max(file.mtime(arch))) {
+if (length(arch) == 0) {
+  if (!all(file.exists(csv_ins))) stop("No hay archivos DEFUNxx.dbf en data/raw/defunciones ni paneles en data/insumos/defunciones. Ver INSTRUCCIONES_DATOS.md")
+  registrar("  Sin los microdatos de defunciones: se usan los paneles agregados de data/insumos/defunciones")
+  registrar("  (conteos de presuntos homicidios por año de ocurrencia que este mismo script escribe al leer los DBF).")
+  saveRDS(setNames(lapply(csv_ins, read.csv), PANELES), salida)
+} else if (file.exists(salida) && file.mtime(salida) > max(file.mtime(arch))) {
+  registrar(sprintf("  Archivos de defunciones encontrados: %d", length(arch)))
   registrar("  Los paneles ya existen y están al día; no se recalculan.")
 } else {
   CAMPOS <- c("PRESUNTO", "ENT_OCURR", "MUN_OCURR", "ENT_RESID", "MUN_RESID", "ANIO_OCUR", "SEXO", "EDAD")
@@ -87,6 +99,10 @@ if (file.exists(salida) && file.mtime(salida) > max(file.mtime(arch))) {
   saveRDS(paneles, salida)
 }
 paneles <- readRDS(salida)
+if (length(arch) > 0) {
+  dir.create(dir_ins, showWarnings = FALSE, recursive = TRUE)
+  for (k in PANELES) write.csv(paneles[[k]], file.path(dir_ins, paste0("homicidios_", k, ".csv")), row.names = FALSE)
+}
 nac <- aggregate(homicidios ~ anio, data = paneles$entidad_ocurrencia, FUN = sum)
 nac <- nac[nac$anio >= 1990 & nac$anio <= 2020, ]
 guardar_tabla(nac, "homicidios_nacionales_inegi")

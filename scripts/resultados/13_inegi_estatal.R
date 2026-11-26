@@ -50,31 +50,37 @@ comp_ses <- list(celdas = nrow(cmp), correlacion = cor(cmp$tasa, cmp$tasa_ses),
 registrar(sprintf("  INEGI contra SESNSP, %d celdas: correlación %.3f; brecha por entidad de %+.0f%% a %+.0f%%",
                   comp_ses$celdas, comp_ses$correlacion, 100 * comp_ses$brecha_min, 100 * comp_ses$brecha_max))
 
-M <- leer_limpio("muestra_estatal")
-est <- readRDS(file.path(RUTAS$resultados, "estatal.rds"))
-PEND <- pendiente(M$r_ori, M$r_des, M$factor)
-p25_ses <- est$movilidad_absoluta$por_percentil[[2]]
-medidas <- list(`SESNSP cuatro delitos` = list(
-  b3 = est$principal[[1]]$b3, se = est$principal[[1]]$se, p25 = p25_ses$efecto, se_p25 = p25_ses$se,
-  F = est$evento_estatal$F, p = est$evento_estatal$p, p_perm = est$permutacion$p,
-  escala_de = est$muestra$de_intensidad))
+# Estimaciones con cada definición: requieren la encuesta (ESRU-EMOVI).
+medidas <- list(); share_pre <- NA
+if (HAY_EMOVI) {
+  M <- leer_limpio("muestra_estatal")
+  est <- readRDS(file.path(RUTAS$resultados, "estatal.rds"))
+  PEND <- pendiente(M$r_ori, M$r_des, M$factor)
+  p25_ses <- est$movilidad_absoluta$por_percentil[[2]]
+  medidas <- list(`SESNSP cuatro delitos` = list(
+    b3 = est$principal[[1]]$b3, se = est$principal[[1]]$se, p25 = p25_ses$efecto, se_p25 = p25_ses$se,
+    F = est$evento_estatal$F, p = est$evento_estatal$p, p_perm = est$permutacion$p,
+    escala_de = est$muestra$de_intensidad))
 
-for (nombre in names(INDICES)) {
-  I <- INDICES[[nombre]]
-  M$I <- as.numeric(I[as.character(M$p19)])
-  M$dosis_I <- M$I * M$frac
-  X <- cbind(const = 1, r_ori = M$r_ori, dosis = M$dosis_I, b3 = M$r_ori * M$dosis_I, bloque_fijos(M))
-  m <- mco_agrupado(M$r_des, X, M$factor, M$p19)
-  cl <- comb_lineal(m, c(dosis = 1, b3 = 0.25))
-  ev <- estudio_eventos(M, intens_col = "I", escala_k = 1)
-  pm <- permutar_intensidad(M, p_efecto = 0.25, intens_col = "I")
-  medidas[[nombre]] <- list(b3 = m$coef[["b3"]], se = m$se[["b3"]], t = m$coef[["b3"]] / m$se[["b3"]],
-                            p25 = cl$est * 100, se_p25 = cl$se * 100, F = ev$F, p = ev$p,
-                            p_perm = pm$p, p_perm_p25 = pm$p_efecto, emd_pct = 2.8 * m$se[["b3"]] / PEND,
-                            grupos_previos = ev$grupos_previos)
-  x <- medidas[[nombre]]
-  registrar(sprintf("  %-28s b3 %+.4f (%.4f)  p25 %+.2f (%.2f)  F %.2f p %.3f  perm b3 %.3f p25 %.3f",
-                    nombre, x$b3, x$se, x$p25, x$se_p25, x$F, x$p, x$p_perm, x$p_perm_p25))
+  for (nombre in names(INDICES)) {
+    I <- INDICES[[nombre]]
+    M$I <- as.numeric(I[as.character(M$p19)])
+    M$dosis_I <- M$I * M$frac
+    X <- cbind(const = 1, r_ori = M$r_ori, dosis = M$dosis_I, b3 = M$r_ori * M$dosis_I, bloque_fijos(M))
+    m <- mco_agrupado(M$r_des, X, M$factor, M$p19)
+    cl <- comb_lineal(m, c(dosis = 1, b3 = 0.25))
+    ev <- estudio_eventos(M, intens_col = "I", escala_k = 1)
+    pm <- permutar_intensidad(M, p_efecto = 0.25, intens_col = "I")
+    medidas[[nombre]] <- list(b3 = m$coef[["b3"]], se = m$se[["b3"]], t = m$coef[["b3"]] / m$se[["b3"]],
+                              p25 = cl$est * 100, se_p25 = cl$se * 100, F = ev$F, p = ev$p,
+                              p_perm = pm$p, p_perm_p25 = pm$p_efecto, emd_pct = 2.8 * m$se[["b3"]] / PEND,
+                              grupos_previos = ev$grupos_previos)
+    x <- medidas[[nombre]]
+    registrar(sprintf("  %-28s b3 %+.4f (%.4f)  p25 %+.2f (%.2f)  F %.2f p %.3f  perm b3 %.3f p25 %.3f",
+                      nombre, x$b3, x$se, x$p25, x$se_p25, x$F, x$p, x$p_perm, x$p_perm_p25))
+  }
+
+  share_pre <- mean(fraccion_ventana(M$nac, 10, 18, 1990, 1997) > 0)
 }
 
 comprobar("Las dos medidas del INEGI están estandarizadas entre las 32 entidades",
@@ -83,9 +89,9 @@ comprobar("Panel del INEGI completo: 32 entidades x 31 años", nrow(E) == 32 * 3
 R <- list(inegi = list(serie_nacional = serie, comparacion_sesnsp = comp_ses,
                        pre_90_97 = as.list(pre), post_07_17 = as.list(post),
                        corr_pre_post = cor(pre, post), media_estatal_pre = mean(pre), media_estatal_post = mean(post),
-                       share_ventana_pre = mean(fraccion_ventana(M$nac, 10, 18, 1990, 1997) > 0),
+                       share_ventana_pre = share_pre,
                        medidas = medidas))
-guardar_tabla(do.call(rbind, lapply(names(medidas), function(n) data.frame(medida = n,
+if (length(medidas)) guardar_tabla(do.call(rbind, lapply(names(medidas), function(n) data.frame(medida = n,
   b3 = medidas[[n]]$b3, se = medidas[[n]]$se, p25 = medidas[[n]]$p25, se_p25 = medidas[[n]]$se_p25,
   F = medidas[[n]]$F, p = medidas[[n]]$p))), "t9_tres_definiciones")
 guardar_resultado("inegi", R)

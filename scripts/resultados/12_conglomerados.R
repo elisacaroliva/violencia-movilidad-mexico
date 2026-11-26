@@ -27,8 +27,10 @@ if (!requireNamespace("cluster", quietly = TRUE)) stop("Instala el paquete 'clus
 
 panel <- leer_limpio("panel_sesnsp")
 intens <- leer_limpio("intensidad_estatal")
-M <- leer_limpio("muestra_estatal")
-K <- sd(tapply(M$intens, M$p19, function(x) x[1]))
+if (HAY_EMOVI) {                    # la triple diferencia por conglomerado usa la encuesta
+  M <- leer_limpio("muestra_estatal")
+  K <- sd(tapply(M$intens, M$p19, function(x) x[1]))
+}
 
 W <- tapply(panel$indice, list(panel$cve, panel$year), mean)
 anios <- as.integer(colnames(W))
@@ -148,21 +150,23 @@ perfiles <- lapply(sort(unique(ward)), function(cg) {
 for (p in perfiles) registrar(sprintf("  Conglomerado %d (%d entidades) pico %d, intensidad media %+.3f: %s",
                                       p$cg, p$n_entidades, p$pico, p$intensidad_media, paste(p$entidades, collapse = ", ")))
 
-M$cg <- ward[as.character(M$p19)]
 porcg <- list()
-for (cg in sort(unique(ward))) {
-  s <- M[M$cg == cg, ]
-  r <- tryCatch({
-    X <- cbind(const = 1, r_ori = s$r_ori, dosis = s$dosis, b3 = s$r_ori * s$dosis, bloque_fijos(s))
-    m <- mco_agrupado(s$r_des, X, s$factor, s$p19)
-    pm <- permutar_intensidad(s)
-    list(nombre = sprintf("Cluster %d (peak %d)", cg, perfiles[[which(sapply(perfiles, `[[`, "cg") == cg)]]$pico),
-         b3 = m$coef[["b3"]] * K, se = m$se[["b3"]] * K, t = m$coef[["b3"]] / m$se[["b3"]], n = nrow(s),
-         cg = cg, entidades = length(unique(s$p19)), p_perm = pm$p, b3_perm = unname(pm$real[1]) * K)
-  }, error = function(e) { registrar("  Conglomerado ", cg, ": no estimable (", conditionMessage(e), ")"); NULL })
-  if (!is.null(r)) {
-    registrar(sprintf("  %-28s b3 %+.4f (%.4f)  n %d  p perm %.3f", r$nombre, r$b3, r$se, r$n, r$p_perm))
-    porcg[[length(porcg) + 1]] <- r
+if (HAY_EMOVI) {
+  M$cg <- ward[as.character(M$p19)]
+  for (cg in sort(unique(ward))) {
+    s <- M[M$cg == cg, ]
+    r <- tryCatch({
+      X <- cbind(const = 1, r_ori = s$r_ori, dosis = s$dosis, b3 = s$r_ori * s$dosis, bloque_fijos(s))
+      m <- mco_agrupado(s$r_des, X, s$factor, s$p19)
+      pm <- permutar_intensidad(s)
+      list(nombre = sprintf("Cluster %d (peak %d)", cg, perfiles[[which(sapply(perfiles, `[[`, "cg") == cg)]]$pico),
+           b3 = m$coef[["b3"]] * K, se = m$se[["b3"]] * K, t = m$coef[["b3"]] / m$se[["b3"]], n = nrow(s),
+           cg = cg, entidades = length(unique(s$p19)), p_perm = pm$p, b3_perm = unname(pm$real[1]) * K)
+    }, error = function(e) { registrar("  Conglomerado ", cg, ": no estimable (", conditionMessage(e), ")"); NULL })
+    if (!is.null(r)) {
+      registrar(sprintf("  %-28s b3 %+.4f (%.4f)  n %d  p perm %.3f", r$nombre, r$b3, r$se, r$n, r$p_perm))
+      porcg[[length(porcg) + 1]] <- r
+    }
   }
 }
 comprobar("Las trayectorias están estandarizadas dentro de cada entidad", max(abs(rowMeans(Fm))) < 1e-10)
@@ -171,7 +175,7 @@ comprobar("Correlación cofenética entre 0 y 1 y siluetas entre -1 y 1",
           coph >= 0 && coph <= 1 && all(abs(unlist(c(sil_w, sil_k))) <= 1))
 diagnostico("Silueta máxima de Ward y su k", sprintf("(%.3f con k = %s; < 0.25 indica estructura débil)",
                                                     max(unlist(sil_w)), names(sil_w)[which.max(unlist(sil_w))]))
-guardar_tabla(filas_a_df(porcg), "t8_por_conglomerado")
+if (length(porcg)) guardar_tabla(filas_a_df(porcg), "t8_por_conglomerado")
 guardar_tabla(data.frame(k = 2:8, silueta_ward = unlist(sil_w), silueta_kmedias = unlist(sil_k)), "t9_silueta")
 write.csv(data.frame(cve = as.integer(names(ward)), cg = ward), file.path(RUTAS$tablas, "conglomerados_entidad.csv"), row.names = FALSE)
 saveRDS(list(ward = ward, Fm = Fm, h = h), file.path(RUTAS$clean, "conglomerados.rds"))

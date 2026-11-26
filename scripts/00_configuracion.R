@@ -26,6 +26,7 @@ RUTAS <- list(
   conapo_mun  = file.path(RAIZ, "data", "raw", "conapo_municipal"),
   defunciones = file.path(RAIZ, "data", "raw", "defunciones"),
   geo         = file.path(RAIZ, "data", "raw", "geo"),
+  insumos     = file.path(RAIZ, "data", "insumos"),
   clean       = file.path(RAIZ, "data", "clean"),
   tablas      = file.path(RAIZ, "output", "tablas"),
   figuras     = file.path(RAIZ, "output", "figuras"),
@@ -45,6 +46,14 @@ ARCHIVOS <- list(
   conapo_est   = file.path(RUTAS$conapo, "00_Pob_Mitad_1950_2070.csv"),
   geo_zip      = file.path(RUTAS$geo, "mexico.zip")
 )
+
+# ¿Están los microdatos de la ESRU-EMOVI 2023? El CEEY los distribuye a
+# solicitud y no pueden publicarse. Sin ellos corre todo lo que sólo usa
+# fuentes públicas: población, índices de violencia, homicidios del INEGI,
+# conglomerados de trayectorias, estadística espacial de la violencia, PIB y
+# las figuras que no dependen de la encuesta. Los resultados completos de la
+# última corrida están en resultados_publicados/ para cotejar.
+HAY_EMOVI <- file.exists(ARCHIVOS$entrevistado) && file.exists(ARCHIVOS$hogar)
 
 # ------------------------------------------------------------------ parámetros
 SEMILLA       <- 20261102  # semilla de todos los procedimientos aleatorios

@@ -53,27 +53,32 @@ filtros <- list(homicidio = s$TIPO == "DOLOSOS" & s$MODALIDAD == "HOMICIDIOS",
 tot_hom <- s[filtros$homicidio & ANIO %in% ANIOS_SESNSP_MUN, .(tot = sum(total)), by = .(mun = INEGI)]
 
 # ------------------------------------------------------- A. muestra municipal
-M <- leer_limpio("muestra_estatal")
-M$mun <- suppressWarnings(as.numeric(M$p20_COD))
-M <- M[!is.na(M$mun) & M$mun >= 1001 & M$mun <= 32999, ]          # quita códigos de no respuesta
-tot <- tot_hom$tot[match(M$mun, tot_hom$mun)]
-pob <- pob_11_17$pob[match(M$mun, pob_11_17$cvemun)]
-M$Im <- log1p((tot / length(ANIOS_SESNSP_MUN)) / pob * 1e5)        # tasa anual media por 100 000
-M$Im_conteo <- log1p(tot)
-M <- M[!is.na(M$Im), ]
-M$Im <- zscore(M$Im)
-M$Dm <- M$Im - ave(M$Im, M$p19)
-M$dosis_m <- M$Dm * M$frac
-M$grp <- grupo_nac(M$nac)
-p21 <- suppressWarnings(as.numeric(M$p21)); p21[is.na(p21)] <- 9   # tamaño de localidad a los 14
-M$tam <- as.integer(p21)
-registrar(sprintf("  Muestra municipal: %s personas en %d municipios de origen",
-                  format(nrow(M), big.mark = ","), length(unique(M$mun))))
-registrar(sprintf("  Encuestados por municipio: mediana %d, máximo %d",
-                  as.integer(median(table(M$mun))), max(table(M$mun))))
-registrar(sprintf("  D.e. de la medida SESNSP: total %.2f, dentro de la entidad %.2f (%.0f%% de la varianza es intraestatal)",
-                  sd(M$Im), sd(M$Dm), 100 * var(M$Dm) / var(M$Im)))
-saveRDS(M, file.path(RUTAS$clean, "muestra_municipal.rds"))
+# Requiere la encuesta (ESRU-EMOVI); sin ella se construyen sólo las medidas
+# municipales de violencia, que usan fuentes públicas.
+M <- NULL
+if (HAY_EMOVI) {
+  M <- leer_limpio("muestra_estatal")
+  M$mun <- suppressWarnings(as.numeric(M$p20_COD))
+  M <- M[!is.na(M$mun) & M$mun >= 1001 & M$mun <= 32999, ]          # quita códigos de no respuesta
+  tot <- tot_hom$tot[match(M$mun, tot_hom$mun)]
+  pob <- pob_11_17$pob[match(M$mun, pob_11_17$cvemun)]
+  M$Im <- log1p((tot / length(ANIOS_SESNSP_MUN)) / pob * 1e5)        # tasa anual media por 100 000
+  M$Im_conteo <- log1p(tot)
+  M <- M[!is.na(M$Im), ]
+  M$Im <- zscore(M$Im)
+  M$Dm <- M$Im - ave(M$Im, M$p19)
+  M$dosis_m <- M$Dm * M$frac
+  M$grp <- grupo_nac(M$nac)
+  p21 <- suppressWarnings(as.numeric(M$p21)); p21[is.na(p21)] <- 9   # tamaño de localidad a los 14
+  M$tam <- as.integer(p21)
+  registrar(sprintf("  Muestra municipal: %s personas en %d municipios de origen",
+                    format(nrow(M), big.mark = ","), length(unique(M$mun))))
+  registrar(sprintf("  Encuestados por municipio: mediana %d, máximo %d",
+                    as.integer(median(table(M$mun))), max(table(M$mun))))
+  registrar(sprintf("  D.e. de la medida SESNSP: total %.2f, dentro de la entidad %.2f (%.0f%% de la varianza es intraestatal)",
+                    sd(M$Im), sd(M$Dm), 100 * var(M$Dm) / var(M$Im)))
+  saveRDS(M, file.path(RUTAS$clean, "muestra_municipal.rds"))
+}
 
 # --------------------------------------------- C. tasas del INEGI por municipio
 tasa_periodo <- function(h, a0, a1) {
@@ -94,7 +99,7 @@ registrar(sprintf("  Tasas del INEGI para %d municipios. Mediana 1990-2006: %.1f
 registrar(sprintf("  Municipios sin un solo homicidio en 1990-2006: %d", sum(inegi$pre == 0)))
 registrar(sprintf("  Correlación entre los log de las tasas de los dos periodos: %+.3f",
                   cor(log1p(inegi$pre), log1p(inegi$post))))
-registrar(sprintf("  Encuestados de la muestra municipal sin tasa del INEGI: %d", sum(!(M$mun %in% inegi$cvemun))))
+if (!is.null(M)) registrar(sprintf("  Encuestados de la muestra municipal sin tasa del INEGI: %d", sum(!(M$mun %in% inegi$cvemun))))
 saveRDS(inegi, file.path(RUTAS$clean, "inegi_municipal.rds"))
 
 # ----------------------------------------------------- E. panel estatal INEGI
@@ -147,13 +152,15 @@ if (!requireNamespace("sf", quietly = TRUE)) {
   saveRDS(G, file.path(RUTAS$clean, "mapa_municipios.rds"))
 }
 # Comprobaciones de las medidas municipales
-comprobar("Medida SESNSP estandarizada en la muestra (media 0, d.e. 1)", abs(mean(M$Im)) < 1e-10 && abs(sd(M$Im) - 1) < 1e-10)
-comprobar("La desviación intraestatal tiene media cero dentro de cada entidad", max(abs(tapply(M$Dm, M$p19, mean))) < 1e-10)
 comprobar("Tasas del INEGI no negativas", all(inegi$pre >= 0 & inegi$post >= 0, na.rm = TRUE))
-diagnostico("Encuestados de la muestra municipal con tasa del INEGI",
-            sprintf("(%.1f%%)", 100 * mean(M$mun %in% inegi$cvemun[!is.na(inegi$post)])))
-diagnostico("Correlación entre la tasa del SESNSP 2011-2017 y la del INEGI 2007-2017 (log, encuestados)",
-            sprintf("(%.2f)", cor(M$Im, log1p(inegi$post[match(M$mun, inegi$cvemun)]), use = "complete.obs")))
+if (!is.null(M)) {
+  comprobar("Medida SESNSP estandarizada en la muestra (media 0, d.e. 1)", abs(mean(M$Im)) < 1e-10 && abs(sd(M$Im) - 1) < 1e-10)
+  comprobar("La desviación intraestatal tiene media cero dentro de cada entidad", max(abs(tapply(M$Dm, M$p19, mean))) < 1e-10)
+  diagnostico("Encuestados de la muestra municipal con tasa del INEGI",
+              sprintf("(%.1f%%)", 100 * mean(M$mun %in% inegi$cvemun[!is.na(inegi$post)])))
+  diagnostico("Correlación entre la tasa del SESNSP 2011-2017 y la del INEGI 2007-2017 (log, encuestados)",
+              sprintf("(%.2f)", cor(M$Im, log1p(inegi$post[match(M$mun, inegi$cvemun)]), use = "complete.obs")))
+}
 if (exists("G")) {
   cr <- po$e / po$p * 1e5; eb <- bayes_empirico(po$e, po$p) * 1e5; media <- sum(po$e, na.rm = TRUE) / sum(po$p, na.rm = TRUE) * 1e5
   ok <- !is.na(cr)

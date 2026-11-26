@@ -28,6 +28,8 @@
 # y trazo distintos para que la figura se lea en blanco y negro. Los mapas
 # usan la convención de GeoDa (rojo alto-alto, azul bajo-bajo, tonos claros
 # para los atípicos) y cada categoría lleva su cuenta en la leyenda.
+# Sin los microdatos de la ESRU-EMOVI se dibujan sólo las figuras que usan
+# fuentes públicas: 1, 4, G1 y G3.
 # Salida: output/figuras/*.png
 # =============================================================================
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
@@ -76,6 +78,7 @@ legend("topleft", legend = sapply(ser, `[`, 2), pch = as.integer(sapply(ser, `[`
 cerrar("figura_1_delitos.png")
 
 # ------------------------------------------------------------- Figura 2
+if (HAY_EMOVI) {
 M <- leer_limpio("muestra_estatal")
 anios <- 1959:1998
 phi <- fraccion_ventana(anios)
@@ -143,6 +146,8 @@ plot(0, 0, type = "n", bty = "n", xaxt = "n", yaxt = "n")
 legend("bottom", legend = c("Ventana formativa previa al repunte", "Ventana formativa alcanzada por el repunte"),
        pch = c(21, 15), pt.bg = c("white", NA), col = c(AZUL, ROJO), lty = 1, lwd = 1.2, horiz = TRUE, bty = "n", cex = 0.9, xpd = TRUE)
 cerrar("figura_3_evento.png")
+
+}  # fin de las figuras 2 y 3, que usan la encuesta
 
 # ------------------------------------------------------------- Figura 4
 cg <- readRDS(file.path(RUTAS$clean, "conglomerados.rds"))
@@ -231,14 +236,14 @@ if (EJECUTAR_ESPACIAL && file.exists(archivo_mapa)) {
                `4` = "Origen rico, vecinos tranquilos", `0` = "No significativo")
   NOTA_BIV <- "LISA bivariado. La violencia de los vecinos sale de los 2 469 municipios (vecindad reina); 999 permutaciones condicionales, p < 0.05."
 
-  dos_paneles("figura_5_lisa_bivariado.png",
+  if (HAY_EMOVI) dos_paneles("figura_5_lisa_bivariado.png",
               list("qb_v_nivel", BIV, "a) Movilidad del municipio contra la tasa de homicidio de sus vecinos, 2007-2017", con),
               list("qb_v_aumento", BIV, "b) Movilidad del municipio contra el aumento de homicidios de sus vecinos", con), NOTA_BIV)
   dos_paneles("figura_G1_lisa_violencia.png",
               list("q_v_nivel", UNI, "a) Tasa de homicidio 2007-2017"),
               list("q_v_aumento", UNI, "b) Aumento de la tasa de homicidio respecto de 1990-2006"),
               "LISA univariado, vecindad tipo reina, 999 permutaciones, p < 0.05. Tasas suavizadas con Bayes empírico. Fuente: defunciones del INEGI y población de CONAPO.")
-  dos_paneles("figura_G2_lisa_cuatro_delitos.png",
+  if (HAY_EMOVI) dos_paneles("figura_G2_lisa_cuatro_delitos.png",
               list("q_v4", UNI, "a) Índice de cuatro delitos del SESNSP, 2011-2017"),
               list("qb_v4", BIV, "b) Movilidad del municipio contra el índice de cuatro delitos de sus vecinos", con),
               "Homicidio doloso, extorsión, secuestro y robo en carreteras con violencia; tasas suavizadas con Bayes empírico. LISA con 999 permutaciones, p < 0.05.")
@@ -264,6 +269,7 @@ if (EJECUTAR_ESPACIAL && file.exists(archivo_mapa)) {
   nota("SESNSP municipal, 2011-2017; tasas por 100 000 suavizadas con Bayes empírico. LISA univariado, vecindad reina, 999 permutaciones, p < 0.05.")
   cerrar("figura_G3_lisa_delitos_separados.png")
 
+  if (HAY_EMOVI) {
   abrir("figura_G4_lisa_movilidad.png", ANCHO, 112 / 25.4, ppp = 300, puntos = 8.5)
   par(oma = c(1.4, 0, 0, 0))
   mapa("q_mov", UNI, "Movilidad relativa del municipio de origen", con)
@@ -277,11 +283,12 @@ if (EJECUTAR_ESPACIAL && file.exists(archivo_mapa)) {
   dos_paneles("figura_G6_bivariado_riqueza.png",
               list("qb_riq_ori_v_nivel", BIV_RIQ, "a) Riqueza de origen contra la tasa de homicidio de los vecinos, 2007-2017", con),
               list("qb_riq_ori_v4", BIV_RIQ, "b) Riqueza de origen contra el índice de cuatro delitos de los vecinos, 2011-2017", con), NOTA_BIV)
+  }
 } else {
   registrar("  Sin output/tablas/espacial_municipios.gpkg: corre antes 17_espacial.R para dibujar los mapas")
 }
 
 comprobar("Se escribieron todas las figuras",
-          all(file.exists(file.path(RUTAS$figuras, ESCRITAS))) && length(ESCRITAS) == if (EJECUTAR_ESPACIAL) 11 else 4,
+          all(file.exists(file.path(RUTAS$figuras, ESCRITAS))) && length(ESCRITAS) == (if (HAY_EMOVI) 4 else 2) + (if (EJECUTAR_ESPACIAL) (if (HAY_EMOVI) 7 else 2) else 0),
           sprintf("(%d archivos)", length(ESCRITAS)))
 escribir_log("23_figuras")

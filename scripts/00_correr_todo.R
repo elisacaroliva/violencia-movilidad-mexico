@@ -18,15 +18,25 @@
 #               trabajo del padre y cotejo con el CEEY · 22 bosque causal ·
 #               23 figuras · 99 resumen y validaciones
 #
+# Sin los microdatos de la ESRU-EMOVI 2023 (CEEY) el paquete corre la parte
+# que sólo usa fuentes públicas y marca como "omitido" lo demás; ver
+# HAY_EMOVI en 00_configuracion.R.
+#
 # Cada script corre en un entorno nuevo. Si uno falla, los demás siguen y el
-# error queda en output/logs/tiempos_y_estado.csv. La primera corrida lee 1.9
-# GB de microdatos de defunciones (unos minutos); las siguientes reutilizan el
-# panel guardado. Tiempo total aproximado: 15 a 30 minutos sin el bosque causal;
+# error queda en output/logs/tiempos_y_estado.csv. Si están los microdatos
+# de defunciones (1.9 GB) la primera corrida los lee en unos minutos; si no,
+# se usan los paneles de homicidios ya agregados de data/insumos/defunciones. Tiempo total aproximado: 15 a 30 minutos sin el bosque causal;
 # el bosque con su prueba de permutación agrega del orden de una hora
 # (EJECUTAR_BOSQUE y N_PERM_BOSQUE en 00_configuracion.R).
 # =============================================================================
 source("scripts/00_configuracion.R", encoding = "UTF-8")
 Sys.setenv(REPLICA_RAIZ = RAIZ)
+
+# Scripts que necesitan los microdatos de la ESRU-EMOVI 2023 (CEEY). Sin ellos
+# se omiten y el estado lo dice; los que mezclan fuentes corren su parte pública.
+REQUIEREN_EMOVI <- c("03_emovi_muestra", "10_disenio_estatal", "11_municipal_sesnsp", "14_municipal_inegi",
+                     "15_terciles_y_delitos", "16_desenlaces_alternativos", "20_indices_alternativos",
+                     "21_transiciones_y_cotejo_ceey", "22_bosque_causal")
 
 PASOS <- c(
   "scripts/limpieza/01_poblacion.R",
@@ -55,6 +65,11 @@ estado <- data.frame(script = PASOS, estado = NA_character_, segundos = NA_real_
 for (i in seq_along(PASOS)) {
   cat("\n\n########## ", PASOS[i], " ##########\n")
   t0 <- Sys.time()
+  if (!HAY_EMOVI && sub("\\.R$", "", basename(PASOS[i])) %in% REQUIEREN_EMOVI) {
+    estado$estado[i] <- "omitido"; estado$error[i] <- "requiere la ESRU-EMOVI 2023 (ver INSTRUCCIONES_DATOS.md)"
+    estado$segundos[i] <- 0; write.csv(estado, file.path(RUTAS$logs, "tiempos_y_estado.csv"), row.names = FALSE)
+    next
+  }
   r <- tryCatch({
     sys.source(file.path(RAIZ, PASOS[i]), envir = new.env(parent = globalenv()), keep.source = FALSE,
                toplevel.env = globalenv())

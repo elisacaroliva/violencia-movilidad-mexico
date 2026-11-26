@@ -2,7 +2,7 @@
 
 Código en R del artículo *Crecer durante la guerra contra el narcotráfico: violencia del crimen organizado y movilidad social intergeneracional en México*. Equipo 4: Flores Peralta, Revilla de la Torre, Ortega Jiménez y Oliva Vázquez (Tecnológico de Monterrey).
 
-El paquete parte de las bases públicas originales y produce todas las cifras, cuadros y estadísticos del artículo. Ningún número del texto se escribe a mano: todos salen de `output/resultados.json`.
+El paquete parte de las bases públicas originales y produce todas las cifras, cuadros y estadísticos del artículo. Ningún número del texto se escribe a mano: todos salen de `output/resultados.json` (la versión publicada está en `resultados_publicados/resultados.json`).
 
 ## Pregunta y diseño
 
@@ -17,13 +17,20 @@ El paquete parte de las bases públicas originales y produce todas las cifras, c
 - **Diseño principal.** Compara 821 municipios dentro de su entidad según el aumento de su tasa de homicidio (actas de defunción del INEGI) entre 1990-2006 y 2007-2017.
 - **Diseño estatal.** Usa un índice de cuatro delitos del SESNSP. Sirve como contraste y como punto de partida.
 
+## Qué se puede replicar y con qué datos
+
+| Datos disponibles | Qué corre |
+|---|---|
+| Sólo lo que trae el repositorio | Población (CONAPO), índices de violencia del SESNSP, homicidios del INEGI (a partir de los paneles agregados de `data/insumos/defunciones`), conglomerados de trayectorias, años de quiebre, choque de la recesión, estadística espacial de la violencia y las figuras 1, 4, G1 y G3. Los scripts que necesitan la encuesta quedan como "omitido" en `output/logs/tiempos_y_estado.csv`. |
+| Más la ESRU-EMOVI 2023 del CEEY | Todo el artículo: los dos diseños, las pruebas de robustez, la estadística espacial de la movilidad, el bosque causal y todas las figuras. La llave municipal del CEEY agrega el análisis de migración entre municipios. |
+
+`resultados_publicados/` contiene la salida de la corrida completa: `resultados.json` con todas las cifras, un CSV por cuadro, las figuras y los logs con las comprobaciones. Sirve para consultar los resultados sin correr nada y para cotejar una réplica.
+
+Al terminar, `99_resumen_y_validaciones.R` compara cada cifra calculada con la publicada y reporta cuántas coinciden por módulo. Las que difieren quedan en `output/tablas/cotejo_diferencias.csv`. Con la misma semilla deben coincidir también las cantidades que dependen de sorteos, salvo diferencias de versión de R o de los paquetes.
+
 ## Cómo correrlo
 
-1. Consigue las bases que no vienen en el repositorio, según `INSTRUCCIONES_DATOS.md`:
-   - la ESRU-EMOVI 2023 y la llave municipal, que distribuye el CEEY a solicitud;
-   - las defunciones del INEGI, 1.9 GB.
-
-   Las demás bases públicas ya están en `data/raw/`.
+1. Si tienes acceso a la ESRU-EMOVI 2023, colócala según `INSTRUCCIONES_DATOS.md`. Sin ella, el paquete corre la parte pública.
 2. Abre el archivo `.Rproj` de la carpeta en RStudio.
 3. Instala los paquetes, una sola vez:
    ```r
@@ -31,26 +38,29 @@ El paquete parte de las bases públicas originales y produce todas las cifras, c
    ```
 4. Corre `source("scripts/00_correr_todo.R")`.
 5. Revisa:
-   - `output/logs/tiempos_y_estado.csv`: todos los scripts deben decir `ok`.
-   - `output/tablas/comprobaciones.csv`: comprobaciones de cada script. "pasa" o "revisar" para propiedades que deben cumplirse por construcción; "informativo" para diagnósticos estadísticos (equilibrio, variación identificadora, número de conglomerados).
-   - `output/resultados.json`: todas las cifras.
-   - `output/tablas/`: un CSV por cuadro.
-   - `output/figuras/`: las figuras del artículo.
+   - `output/logs/tiempos_y_estado.csv`: cada script debe decir `ok` (u `omitido` si falta la encuesta).
+   - `output/tablas/comprobaciones.csv`: las comprobaciones de cada script.
+     - "pasa" o "revisar": propiedades que deben cumplirse por construcción.
+     - "informativo": diagnósticos estadísticos, como el equilibrio, la variación identificadora o el número de conglomerados.
+   - `output/logs/log_99_resumen_y_validaciones.txt`: el cotejo con los resultados publicados.
+   - `output/resultados.json`, `output/tablas/` y `output/figuras/`: cifras, cuadros y figuras de esta corrida.
 
-El repositorio ya incluye la salida de la última corrida completa (`output/`), para consultarla sin correr nada. Tiempo de corrida: unos 30 minutos, más alrededor de una hora del bosque causal.
+Tiempo de corrida con todas las bases: unos 30 minutos, más alrededor de una hora del bosque causal. Sólo con las bases públicas: unos 15 minutos.
 
 ## Estructura
 
 ```
 data/raw/      bases originales, sin modificar (las del CEEY y las defunciones se agregan a mano)
+data/insumos/  paneles de homicidios del INEGI ya agregados, para correr sin los 1.9 GB de microdatos
 data/clean/    bases intermedias que produce el propio código (no se publican)
+resultados_publicados/  salida de la corrida completa, para consulta y cotejo
 scripts/
   00_configuracion.R   rutas, parámetros e interruptores
   00_correr_todo.R     corre todo en orden
   funciones/           estimador, errores agrupados, rangos, índices, permutación, lectura de DBF
   limpieza/            01-05: de las bases crudas a las variables del modelo
   resultados/          10-22: estimaciones; 23: figuras; 99: resumen y validaciones
-output/        resultados.json, tablas, figuras, logs
+output/        resultados.json, tablas, figuras y logs de cada corrida
 ```
 
 ## Del artículo al código
@@ -102,6 +112,12 @@ output/        resultados.json, tablas, figuras, logs
 ## Paquetes de R
 
 Obligatorios: `haven`, `jsonlite`, `data.table`, `readxl`. Por módulo: `cluster` y `dbscan` (12), `sf` y `spdep` (17 y mapas del 23), `grf` (22). Los interruptores de `00_configuracion.R` permiten omitir los módulos que los requieren.
+
+## Licencia y datos
+
+El código se distribuye con licencia MIT (`LICENSE`): puede usarse, modificarse y redistribuirse libremente citando a los autores.
+
+Las bases incluidas conservan los términos de sus fuentes (SESNSP, CONAPO, INEGI, PhantomInsights). La ESRU-EMOVI y la llave municipal son del CEEY y se piden directamente a esa institución.
 
 ## Uso de inteligencia artificial
 

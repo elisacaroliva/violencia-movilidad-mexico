@@ -25,7 +25,17 @@ Corrió completo, con 200 permutaciones. Comprobaciones: 68 pasan, ninguna por r
   - `data/clean/`, que contiene microdatos derivados de la encuesta;
   - el archivo municipal del análisis espacial (`espacial_municipios`), porque trae estimaciones de municipios con muy pocos encuestados.
 - `INSTRUCCIONES_DATOS.md` explica cómo conseguir cada base que falta.
-- Se incluye la salida completa de la última corrida.
+- **Licencia:** MIT para el código. Las bases conservan los términos de sus fuentes.
+
+### Réplica sin las bases restringidas
+
+- **Defunciones.** El script 04 escribe los seis paneles de homicidios (entidad y municipio; ocurrencia, residencia y hombres de 15 a 39) en `data/insumos/defunciones/`. Son agregados de una fuente pública, así que se publican; sin los DBF, el 04 parte de ellos y todo lo demás corre igual.
+- **ESRU-EMOVI.**
+  - `00_configuracion.R` detecta si están los microdatos (`HAY_EMOVI`).
+  - Sin ellos, `00_correr_todo.R` marca como "omitido" los scripts que sólo usan la encuesta.
+  - Los que mezclan fuentes corren su parte pública: 05, 12, 13, 17, 18, 19 y 23.
+  - Con las bases del repositorio se reproducen la población, los índices de violencia, los homicidios del INEGI, los conglomerados, los años de quiebre, el choque de la recesión, la estadística espacial de la violencia y las figuras 1, 4, G1 y G3.
+- **Resultados de referencia.** La salida de la corrida completa se publica en `resultados_publicados/`. El script 99 compara cada cifra calculada con la publicada y deja las diferencias en `output/tablas/cotejo_diferencias.csv`.
 
 ---
 

@@ -70,6 +70,9 @@ intens <- leer_limpio("intensidad_estatal")
 r_cv <- cor(choque[as.character(intens$cve)], intens$intens)
 registrar(sprintf("  Correlación entre la contracción y la intensidad de violencia, 32 entidades: %+.3f", r_cv))
 
+# Estimaciones con la encuesta (ESRU-EMOVI).
+EST <- list(); exp_rec <- NA; corr_dos <- NA
+if (HAY_EMOVI) {
 M <- leer_limpio("muestra_estatal")
 M$choque <- unname(choque[as.character(M$p19)])
 M$psi <- fraccion_ventana(M$nac, 10, 18, 2008, 2009)
@@ -96,11 +99,12 @@ EST <- list(
   estimar(cbind(`colnames<-`(C * M$choque, paste0("gc_", colnames(C))),
                 `colnames<-`(C * (M$choque * M$r_ori), paste0("gcr_", colnames(C)))),
           "+ caída del PIB x cohorte x rango (saturado)"))
-
-guardar_tabla(filas_a_df(EST), "tf_recesion")
+exp_rec <- mean(M$psi > 0); corr_dos <- cor(M$dosis, M$dosis_rec)
+}
+if (length(EST)) guardar_tabla(filas_a_df(EST), "tf_recesion")
 guardar_tabla(data.frame(cve = as.integer(names(choque)), entidad = ABREV_ENT[as.integer(names(choque))], choque = choque),
               "recesion_choque_entidad")
 R <- list(recesion = list(choque_por_entidad = as.list(choque), corr_choque_violencia = r_cv,
-                          share_expuesto = mean(M$psi > 0), corr_dosis = cor(M$dosis, M$dosis_rec), estimaciones = EST))
+                          share_expuesto = exp_rec, corr_dosis = corr_dos, estimaciones = EST))
 guardar_resultado("recesion", R)
 escribir_log("19_recesion_2008")

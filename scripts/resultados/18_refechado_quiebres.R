@@ -31,7 +31,6 @@ iniciar_log()
 titulo("18. DOSIS REFECHADA CON EL AÑO DE QUIEBRE")
 
 panel <- leer_limpio("panel_sesnsp")
-M <- leer_limpio("muestra_estatal")
 cg <- readRDS(file.path(RUTAS$clean, "conglomerados.rds"))$ward     # del script 12
 W <- tapply(panel$indice, list(panel$cve, panel$year), mean)
 anios <- as.integer(colnames(W))
@@ -76,6 +75,10 @@ for (g in sort(unique(cg))) {
 }
 diagnostico("Entidades cuyo índice sube en su año de quiebre", sprintf("(%d de %d)", sum(te$delta > 0), nrow(te)))
 
+# Secciones C y D: estimaciones con la encuesta (ESRU-EMOVI).
+EST <- list(); ev <- list(coef = list(), grupos_previos = character(0), F = NA, p = NA)
+if (HAY_EMOVI) {
+M <- leer_limpio("muestra_estatal")
 titulo("C. TRIPLE DIFERENCIA CON CADA CALENDARIO")
 # Intensidad: índice medio (sin estandarizar) de tau a 2017 en cada entidad.
 intensidad <- function(taus) sapply(rownames(W), function(e) mean(W[e, anios >= taus[[e]] & anios <= 2017]))
@@ -111,9 +114,9 @@ d <- version("cg")
 ev <- estudio_eventos(d, intens_col = "intens", cl = "p19", escala_k = escala_intensidad(d))
 for (e in ev$coef) registrar(sprintf("  %-8s %+.4f (%.4f)%s", e$grupo, e$b, e$se, if (isTRUE(e$ref)) "  referencia" else if (e$previo) "  sin exposición" else ""))
 registrar(sprintf("  Tendencias previas (%s): F = %.2f, p = %.3f", paste(ev$grupos_previos, collapse = ", "), ev$F, ev$p))
-
+}
 guardar_tabla(te, "quiebres_entidad")
-guardar_tabla(filas_a_df(EST), "tf1_dosis_refechada")
+if (length(EST)) guardar_tabla(filas_a_df(EST), "tf1_dosis_refechada")
 R <- list(redatado = list(quiebre_por_conglomerado = info_cg, quiebre_por_entidad = te, estimaciones = EST,
                           evento_refechado = list(coef = ev$coef, grupos_previos = ev$grupos_previos, F = ev$F, p = ev$p)))
 guardar_resultado("redatado", R)

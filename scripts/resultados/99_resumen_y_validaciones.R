@@ -55,6 +55,40 @@ if (!is.null(RR$movilidad_absoluta) && !is.null(RR$principal)) {
             {e <- sapply(RR$movilidad_absoluta$por_percentil, `[[`, "efecto"); e[2] >= min(e[1], e[5]) && e[2] <= max(e[1], e[5])})
 }
 
+# ------------------------- 2b. cotejo con los resultados publicados
+# resultados_publicados/ guarda la salida de la corrida completa (con los
+# microdatos de la encuesta). Quien corre el paquete puede ver aquí qué cifras
+# reproduce exactamente: todas, si tiene todas las bases; sólo las de fuentes
+# públicas, si no. Con la misma semilla también coinciden las cantidades que
+# dependen de sorteos (permutaciones, k-medias, LISA), salvo diferencias de
+# plataforma o de versión de los paquetes.
+ref_arch <- file.path(RAIZ, "resultados_publicados", "resultados.json")
+if (file.exists(ref_arch)) {
+  titulo("COTEJO CON LOS RESULTADOS PUBLICADOS")
+  aplanar <- function(x, p = "") {
+    if (is.list(x)) {
+      nm <- names(x); if (is.null(nm)) nm <- rep("", length(x)); nm[nm == ""] <- seq_along(x)[nm == ""]
+      return(do.call(c, lapply(seq_along(x), function(i) aplanar(x[[i]], if (p == "") nm[i] else paste0(p, ".", nm[i])))))
+    }
+    if (is.numeric(x) && length(x) == 1 && !is.na(x)) return(setNames(as.numeric(x), p))
+    if (is.numeric(x) && length(x) > 1) return(setNames(as.numeric(x), paste0(p, ".", seq_along(x))))
+    NULL
+  }
+  act <- aplanar(jsonlite::fromJSON(file.path(RAIZ, "output", "resultados.json"), simplifyVector = FALSE))
+  ref <- aplanar(jsonlite::fromJSON(ref_arch, simplifyVector = FALSE))
+  comunes <- intersect(names(act), names(ref))
+  igual <- abs(act[comunes] - ref[comunes]) <= 1e-6 * pmax(1, abs(ref[comunes]))
+  modulo <- sub("\\..*$", "", comunes)
+  tab <- data.frame(modulo = names(tapply(igual, modulo, length)), cifras = as.integer(tapply(igual, modulo, length)),
+                    coinciden = as.integer(tapply(igual, modulo, sum)))
+  for (i in seq_len(nrow(tab))) registrar(sprintf("  %-28s %4d de %4d", tab$modulo[i], tab$coinciden[i], tab$cifras[i]))
+  diagnostico("Cifras que coinciden con los resultados publicados",
+              sprintf("(%d de %d comparables; %d cifras publicadas no se calcularon en esta corrida)",
+                      sum(igual), length(igual), length(setdiff(names(ref), names(act)))))
+  dif <- comunes[!igual]
+  if (length(dif)) guardar_tabla(data.frame(cifra = dif, esta_corrida = act[dif], publicada = ref[dif]), "cotejo_diferencias")
+}
+
 # --------------------------------------- 3. juntar todas las comprobaciones
 escribir_log("99_resumen_y_validaciones")       # guarda las comprobaciones de este script
 arch <- list.files(file.path(RUTAS$logs, "comprobaciones"), pattern = "\\.csv$", full.names = TRUE)

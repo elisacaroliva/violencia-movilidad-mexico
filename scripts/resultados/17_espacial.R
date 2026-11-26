@@ -115,6 +115,11 @@ for (z in list(c("v_nivel", "Violencia, nivel 2007-17"), c("v_aumento", "Violenc
 }
 
 # ------------------------------------------------------------ movilidad
+# Las secciones E a I usan la encuesta (ESRU-EMOVI). Sin ella, el script hace
+# sólo la estadística espacial de la violencia (A-D y la parte de J que no usa
+# la movilidad) y escribe el mapa con esas medidas.
+Tm <- NULL; en <- NULL; idx_S <- integer(0); BIV <- list(); PERFIL <- list(); DERR <- list(); Mm <- NULL
+if (HAY_EMOVI) {
 titulo("E. MOVILIDAD POR MUNICIPIO DE ORIGEN")
 df <- leer_limpio("emovi_construida")
 df$mun <- suppressWarnings(as.numeric(df$p20_COD))
@@ -283,6 +288,7 @@ for (z in list(list("propio", "(1) Sólo el municipio propio", "D_aum"), list("p
   DERR[[z[[1]]]] <- list(etiq = z[[2]], terminos = r)
 }
 registrar(sprintf("  Correlación intraestatal propia-vecinos (aumento): %.2f", cor(Mm$D_aum, Mm$L_aum)))
+}  # fin de las secciones que usan la encuesta
 
 # ----------------------------------------- índice de cuatro delitos (espacial2)
 titulo("J. ÍNDICE MUNICIPAL DE CUATRO DELITOS DEL SESNSP, 2011-2017")
@@ -304,7 +310,7 @@ for (k in names(DEL)) {
   LISA_DEL[[DEL[[k]]]] <- c(list(moran = unname(mm$statistic)), l$res)
   if (k %in% c("extorsion", "secuestro")) OUT2$lisa[[DEL[[k]]]] <- l$res
 }
-if (all(ok4)) {
+if (all(ok4) && HAY_EMOVI) {
   b <- bivariado(S$mov, idx_S, G$v4, "Movilidad vs. índice vecino"); OUT2$bivariado[["Movilidad vs. índice de cuatro delitos"]] <- b$res
 }
 hh_n <- which(G$q_v_nivel == 1); hh_4 <- which(!is.na(G$q_v4) & G$q_v4 == 1)
@@ -316,13 +322,15 @@ bivariado_dentro <- function(x_S, ent_S, idx_S, y_todo, etq) {
   registrar(sprintf("  %-50s I = %+.3f (p = %.3f)", etq, g$I, g$p))
   list(I_global = g$I, p_global = g$p)
 }
-if (all(ok4)) {
+if (all(ok4) && HAY_EMOVI) {
   OUT2$bivariado[["Movilidad vs. índice, dentro del estado"]] <- bivariado_dentro(S$mov, S$ent, idx_S, G$v4, "  dentro del estado")
   G$qb_v4 <- NA; G$qb_v4[idx_S] <- b$qs
   lh4 <- table(G$NOM_ENT[!is.na(G$qb_v4) & G$qb_v4 == 2]); OUT2$bivariado$LH_indice_por_estado <- as.list(sort(lh4, decreasing = TRUE))
 }
 
 # ------------------------------------------------------------ riqueza
+# K y L usan la encuesta.
+if (HAY_EMOVI) {
 # Riqueza promedio del hogar de origen (rango de activos a los 14, 0-100) y de
 # los hogares actuales (rango de destino) por municipio de origen, con el mismo
 # encogimiento de Bayes empírico que la movilidad, hacia la media nacional.
@@ -372,12 +380,15 @@ for (z in list(c("Dh", "Homicidio doloso SESNSP, 2011-17 (suavizado)"), c("D4", 
   registrar(sprintf("  %-46s b3 %+.4f (%.4f)  p25 %+5.2f (%.2f)  F %.2f p %.3f", z[2], m$coef[["b3"]] * k, m$se[["b3"]] * k, p25, se25, ev$F, ev$p))
 }
 
+}  # fin de K y L
+
 sf::st_write(G, file.path(RUTAS$tablas, "espacial_municipios.gpkg"), delete_dsn = TRUE, quiet = TRUE)
 write.csv(sf::st_drop_geometry(G), file.path(RUTAS$tablas, "espacial_municipios.csv"), row.names = FALSE)
 R <- list(espacial = list(municipios = N, min_n_movilidad = MIN_N_MOV, municipios_movilidad = length(idx_S),
-                          permutaciones = N_PERM_ESP, periodos = list(pre = PERIODO_PRE, post = PERIODO_POST), tau_movilidad = sqrt(en$tau2), ruido_movilidad = sqrt(en$s2),
-                          fiabilidad_media = mean(Tm$fiab[Tm$n >= MIN_N_MOV]), moran = MORAN, lisa = LISA,
-                          bivariado = BIV, perfil_regional = PERFIL, derrames = DERR, pendiente_base_municipal = pendiente(Mm$r_ori, Mm$r_des, Mm$factor)),
+                          permutaciones = N_PERM_ESP, periodos = list(pre = PERIODO_PRE, post = PERIODO_POST), tau_movilidad = if (HAY_EMOVI) sqrt(en$tau2) else NA, ruido_movilidad = if (HAY_EMOVI) sqrt(en$s2) else NA,
+                          fiabilidad_media = if (HAY_EMOVI) mean(Tm$fiab[Tm$n >= MIN_N_MOV]) else NA, moran = MORAN, lisa = LISA,
+                          bivariado = BIV, perfil_regional = PERFIL, derrames = DERR,
+                          pendiente_base_municipal = if (HAY_EMOVI) pendiente(Mm$r_ori, Mm$r_des, Mm$factor) else NA),
           espacial2 = OUT2, delitos_separados = list(lisa = LISA_DEL))
 guardar_resultado("espacial", R)
 escribir_log("17_espacial")
