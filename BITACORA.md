@@ -14,7 +14,7 @@ La versión corregida del artículo renumeró sus cuadros y figuras, y los anexo
 
 - **Problema.** La comprobación "se escribieron todas las figuras" esperaba 11 archivos. Con la figura 4 nueva son 12, así que la corrida completa del 26 de noviembre marcó `[REVISAR]` aunque las 12 figuras existen.
 - **Corrección.** La condición espera 12 archivos con la estadística espacial y 5 sin ella. En la versión pública, que puede correr sin la encuesta, espera 5 + 7 con la ESRU-EMOVI y 2 + 2 sin ella.
-- **Pendiente.** El log publicado de esa corrida todavía muestra el aviso. Se reemplaza con la siguiente corrida completa de `23_figuras.R`.
+- **Resultado.** `23_figuras.R` se volvió a correr el 26 de noviembre: las dos comprobaciones pasan y el log publicado ya es el de esa corrida.
 
 ### Versión pública
 
