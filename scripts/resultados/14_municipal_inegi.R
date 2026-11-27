@@ -24,7 +24,8 @@
 #   * control por exposición previa y submuestra sin municipios sin homicidios
 #   * submuestra sin corresidentes con sus padres
 #   * migración entre municipios: si la violencia expulsó gente y si el
-#     resultado cambia entre quienes se quedaron
+#     resultado cambia entre quienes se quedaron, con prueba formal de la
+#     diferencia en un modelo completamente interactuado
 #   * perfil del efecto por percentil de origen
 # Salida: output/resultados/municipal_inegi.rds
 # =============================================================================
@@ -146,6 +147,44 @@ if (file.exists(ARCHIVOS$llave_mun)) {
     d <- M[M$movio == as.integer(g[2]), ]
     r <- limpio(ajustar(d, e[2])); r$etiq <- paste(g[1], e[2]); mig[[paste0(g[1], "_", e[1])]] <- r
     renglon(r$etiq, r)
+  }
+  # Prueba formal de la diferencia entre quienes se quedaron y quienes se
+  # mudaron. Las dos estimaciones anteriores salen de muestras separadas y
+  # cada una estandariza la medida dentro de su submuestra, así que no se
+  # pueden comparar directamente. Aquí se estima un solo modelo con todas las
+  # variables interactuadas con la indicadora de mudanza (equivale a las dos
+  # regresiones por separado), se expresa todo por d.e. de la muestra
+  # completa y se agrupa por municipio de origen, de modo que la covarianza
+  # entre los dos grupos del mismo municipio entra en el error de la
+  # diferencia. Ojo: mudarse puede ser consecuencia de la violencia, así que
+  # la comparación es descriptiva.
+  titulo("F2. ¿DIFIERE EL EFECTO ENTRE QUIENES SE QUEDARON Y QUIENES SE MUDARON?")
+  for (e in list(c("niv", "D_niv"), c("aum", "D_aum"))) {
+    dosis <- M[[e[2]]] * M$frac
+    Xb <- cbind(const = 1, r_ori = M$r_ori, trat = dosis, b3 = M$r_ori * dosis, bloque_fijos(M, tams = TAMS))
+    Xm <- Xb * M$movio; colnames(Xm) <- paste0("m_", colnames(Xb))
+    m <- mco_agrupado(M$r_des, cbind(Xb, Xm), M$factor, M$mun)
+    k <- sd(M[[e[2]]])
+    comprobar(paste0("La diferencia quedarse-mudarse está identificada (", e[2], ")"),
+              sin_alias(m, c("trat", "b3", "m_trat", "m_b3")))
+    g_q <- list(b3 = comb_lineal(m, c(b3 = 1)), p25 = comb_lineal(m, c(trat = 1, b3 = 0.25)))
+    g_m <- list(b3 = comb_lineal(m, c(b3 = 1, m_b3 = 1)),
+                p25 = comb_lineal(m, c(trat = 1, b3 = 0.25, m_trat = 1, m_b3 = 0.25)))
+    d_b3 <- comb_lineal(m, c(m_b3 = 1)); d_p25 <- comb_lineal(m, c(m_trat = 1, m_b3 = 0.25))
+    conj <- prueba_F(m, c("m_trat", "m_b3"))
+    esc <- function(cl, f) list(est = cl$est * k * f, se = cl$se * k * f, p = cl$p)
+    mig[[paste0("diferencia_", e[1])]] <- list(
+      de_comun = k,
+      quedo = list(b3 = esc(g_q$b3, 1), p25 = esc(g_q$p25, 100)),
+      movio = list(b3 = esc(g_m$b3, 1), p25 = esc(g_m$p25, 100)),
+      dif_b3 = esc(d_b3, 1), dif_p25 = esc(d_p25, 100),
+      F_conjunta = conj$F, p_conjunta = conj$p)
+    x <- mig[[paste0("diferencia_", e[1])]]
+    registrar(sprintf("  %s (d.e. común %.3f): quedaron p25 %+.2f (%.2f); se mudaron p25 %+.2f (%.2f)",
+                      e[2], k, x$quedo$p25$est, x$quedo$p25$se, x$movio$p25$est, x$movio$p25$se))
+    registrar(sprintf("    diferencia en b3 %+.4f (%.4f), p = %.3f; en p25 %+.2f (%.2f), p = %.3f; conjunta F = %.2f, p = %.3f",
+                      x$dif_b3$est, x$dif_b3$se, x$dif_b3$p, x$dif_p25$est, x$dif_p25$se, x$dif_p25$p,
+                      x$F_conjunta, x$p_conjunta))
   }
 } else registrar("  Sin la llave de municipio de residencia (ESRU_mun_2.dta); se omite.")
 

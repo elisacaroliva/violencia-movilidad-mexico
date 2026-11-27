@@ -4,6 +4,60 @@ Registro de decisiones, validaciones y resultados del paquete en R. Las entradas
 
 ---
 
+## Entrada 6 — 26 de noviembre de 2026 — Numeración final del artículo y versión pública
+
+### Numeración del artículo
+
+La versión corregida del artículo renumeró sus cuadros y figuras, y los anexos F y G del borrador pasaron a ser los anexos A (detalle metodológico) y B (mapas). El `README.md` liga ahora cada cuadro y figura con el script que lo produce con la numeración nueva, igual que el cuadro C1 del anexo C del artículo. Los nombres de los archivos no cambian: los mapas del anexo B siguen como `figura_G1` a `figura_G6`, para no romper rutas.
+
+### Comprobación del script 23
+
+- **Problema.** La comprobación "se escribieron todas las figuras" esperaba 11 archivos. Con la figura 4 nueva son 12, así que la corrida completa del 26 de noviembre marcó `[REVISAR]` aunque las 12 figuras existen.
+- **Corrección.** La condición espera 12 archivos con la estadística espacial y 5 sin ella. En la versión pública, que puede correr sin la encuesta, espera 5 + 7 con la ESRU-EMOVI y 2 + 2 sin ella.
+- **Pendiente.** El log publicado de esa corrida todavía muestra el aviso. Se reemplaza con la siguiente corrida completa de `23_figuras.R`.
+
+### Versión pública
+
+Se llevaron al repositorio público los cambios de la entrada 5 (scripts 14, 20 y 23) y la salida de la corrida completa: las 12 figuras, los logs y comprobaciones de los scripts 14, 20, 23 y 99, `resultados.json` y los resultados de `municipal_inegi` e `indices_alternativos`. Las figuras con la numeración anterior (`figura_4_conglomerados`, `figura_5_lisa_bivariado`) se retiraron.
+
+---
+
+## Entrada 5 — 26 de noviembre de 2026 — Pendientes de la revisión del artículo
+
+Se agregaron al código las tres piezas que el artículo necesitaba y que no estaban calculadas. Solo se construyó lo que el texto ya anunciaba como resultado; lo que nunca se mencionó en el texto (efectos fijos de municipio por rango, que pidió el comentario 19) se dejó fuera, y el artículo explica por qué no se usan. Los scripts 14 y 20 se corrieron en Linux con R 4.3.3: todas las cifras que ya existían salieron idénticas a las de la corrida en Windows (R 4.5.2), lo que confirma que el paquete se reproduce entre plataformas.
+
+### 1. Prueba formal de la diferencia entre quienes se quedaron y quienes se mudaron (script 14, sección F2)
+
+- **Por qué.** El texto decía que "el resultado es el mismo entre quienes se quedaron y quienes salieron". Las dos estimaciones salen de muestras separadas, cada una con su propia estandarización, así que no se podían comparar.
+- **Qué hace.** Un solo modelo con todas las variables interactuadas con la indicadora de mudanza (equivale a las dos regresiones por separado), expresado por d.e. de la muestra completa y con errores agrupados por municipio de origen, para que la covarianza entre los dos grupos de un mismo municipio entre en el error de la diferencia.
+- **Resultado (aumento, medida principal).** Quedaron: p25 −0.49 (0.96). Se mudaron: p25 +0.15 (1.67). Diferencia en β₃ +0.044 (0.045), p = 0.33; en p25 +0.64 (1.95), p = 0.74; prueba conjunta F = 1.76, p = 0.17.
+- **Resultado (nivel).** Diferencia en β₃ +0.015 (0.037), p = 0.69; en p25 −0.74 (1.61), p = 0.65; conjunta F = 0.11, p = 0.90.
+- **Lectura.** No hay evidencia de que el efecto difiera, pero la prueba tiene poca potencia: el intervalo de la diferencia en p25 abarca casi ±4 puntos. El artículo debe decir "no encontramos diferencia", no "el resultado es el mismo".
+
+### 2. Figura del perfil por percentil (script 23, figura 4)
+
+- Sustituye al cuadro del perfil por percentil, como sugirió el comentario 34. Lee lo que ya guardan los scripts 10 (sección K) y 14 (sección G); no estima nada nuevo.
+- Las figuras siguientes se renumeran: conglomerados pasa a `figura_5_conglomerados.png` y el LISA bivariado a `figura_6_lisa_bivariado.png`. Los archivos ya generados se renombraron; no hace falta volver a correr los mapas.
+
+### 3. Primer componente principal de los cuatro delitos (script 20)
+
+- **Problema.** El diagnóstico del script 02 daba 34 % de varianza y el script 20 daba 35 % con peso casi nulo para el robo en carreteras.
+- **Causa.** El script 20 usaba todos los años, 1997-2017. Antes de 2002 el robo en carreteras no tiene registro y entra como cero, lo que le quitaba peso de manera artificial.
+- **Corrección.** El script 20 calcula el componente con 2002-2017, como el 02. Ahora coinciden: 34 % de la varianza; pesos homicidio 0.38, extorsión 0.35, secuestro 0.34 y robo en carreteras −0.08.
+- **Efecto en los resultados.** El diseño estatal con esos pesos pasa de β₃ +0.0245 (0.0222) a +0.0275 (0.0218) y de p25 −0.67 (0.92) a −0.63 (0.98). La conclusión no cambia: ninguna forma del índice se distingue de cero.
+
+### Archivos que cambiaron
+
+- Scripts: `14_municipal_inegi.R`, `20_indices_alternativos.R`, `23_figuras.R`, `README.md`.
+- Salidas: `municipal_inegi`, `indices_alternativos`, `resultados.json`, `tf2_indices_alternativos.csv`, `comprobaciones.csv` (70 pasan, ninguna por revisar), los logs 14, 20 y 99, y la figura 4 nueva.
+
+### Pendiente
+
+- Correr `23_figuras.R` completo en RStudio para regenerar su log con la figura nueva.
+- Llevar estos tres cambios a la versión de GitHub (hecho en la entrada 6).
+
+---
+
 ## Entrada 4 — 25 de noviembre de 2026 — Bosque causal y repositorio público
 
 ### Bosque causal (script 22)

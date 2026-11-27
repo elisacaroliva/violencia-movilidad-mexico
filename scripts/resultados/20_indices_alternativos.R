@@ -26,9 +26,14 @@ M0 <- leer_limpio("muestra_estatal")
 DEL <- c("homicidio", "extorsion", "secuestro", "robo_carr")
 Z <- as.matrix(panel[, paste0(DEL, "_z")])
 
-# Pesos del primer componente principal (matriz de covarianzas de las celdas
-# completas), con signo positivo y normalizados para sumar 1.
-comp <- Z[stats::complete.cases(Z), ]
+# Pesos del primer componente principal, con signo positivo y normalizados
+# para sumar 1. Se calculan con 2002-2017, los años en que se registran los
+# cuatro delitos: antes de 2002 el robo en carreteras no tiene registro y entra
+# como cero, lo que le quitaría peso de manera artificial. Es el mismo periodo
+# del diagnóstico de 02_panel_sesnsp_estatal.R, así que las dos cifras
+# coinciden. Los pesos se aplican después a todo el panel; la intensidad usa
+# solo 2007-2017.
+comp <- Z[panel$year >= 2002 & stats::complete.cases(Z), ]
 ev <- eigen(stats::cov(comp), symmetric = TRUE)
 v1 <- ev$vectors[, 1] * sign(sum(ev$vectors[, 1]))
 w_pca <- v1 / sum(v1); names(w_pca) <- DEL

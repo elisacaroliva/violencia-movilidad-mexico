@@ -5,3 +5,5 @@
 "14_municipal_inegi","Equilibrio del aumento municipal: Escolaridad de los padres","informativo","(coeficiente por d.e. +0.070, ee 0.136, p = 0.603)"
 "14_municipal_inegi","Equilibrio del aumento municipal: Origen rural","informativo","(coeficiente por d.e. -0.019, ee 0.021, p = 0.374)"
 "14_municipal_inegi","El placebo usa solo cohortes con ventana formativa en 1990-2006","pasa",""
+"14_municipal_inegi","La diferencia quedarse-mudarse está identificada (D_niv)","pasa",""
+"14_municipal_inegi","La diferencia quedarse-mudarse está identificada (D_aum)","pasa",""

@@ -2,7 +2,7 @@
 ==============================================================================
 99. RESUMEN Y COMPROBACIONES
 ==============================================================================
-  Módulos reunidos: bosque_causal, conglomerados, desenlaces_alternativos, espacial, espacial2, delitos_separados, semilla, muestra, descriptivas, principal, capas, potencia, permutacion, evento_estatal, heterogeneidad, primera_etapa, corr_entidades, pendiente_por_cohorte, movilidad_absoluta, indices_alternativos, inegi, municipal, municipal_inegi, complementos, recesion, redatado, terciles_origen, transiciones, cotejo_ceey
+  Módulos reunidos: bosque_causal, conglomerados, desenlaces_alternativos, espacial, espacial2, delitos_separados, semilla, muestra, descriptivas, principal, capas, potencia, permutacion, evento_estatal, heterogeneidad, primera_etapa, corr_entidades, pendiente_por_cohorte, movilidad_absoluta, indices_alternativos, inegi, municipal_inegi, complementos, municipal, recesion, redatado, terciles_origen, transiciones, cotejo_ceey
 
 ==============================================================================
 CONSISTENCIA ENTRE MÓDULOS
@@ -18,4 +18,4 @@ CONSISTENCIA ENTRE MÓDULOS
 RESUMEN DE COMPROBACIONES
 ==============================================================================
 
-  Comprobaciones: 68 pasan, 0 por revisar, 28 diagnósticos informativos
+  Comprobaciones: 70 pasan, 0 por revisar, 28 diagnósticos informativos

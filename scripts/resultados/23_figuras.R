@@ -1,8 +1,9 @@
 # =============================================================================
-# 23_figuras.R — figuras del artículo (1 a 5) y del anexo G
+# 23_figuras.R — figuras del artículo (1 a 6) y del anexo G
 # =============================================================================
 # Qué dibuja (cada figura lee lo que ya calcularon los scripts anteriores; aquí
-# no se estima nada nuevo)
+# no se estima nada nuevo). La numeración sigue el orden de aparición en el
+# artículo.
 #   Figura 1  Delitos registrados por 100 000 habitantes, 1997-2017 (SESNSP):
 #             (a) homicidio doloso; (b) extorsión, secuestro y robo en
 #             carreteras con violencia. Sombreado: 2007-2012.
@@ -14,10 +15,14 @@
 #             el aumento de homicidios del INEGI. Círculos abiertos: grupos cuya
 #             ventana formativa terminó antes del repunte; cuadrados: grupos
 #             alcanzados por él. Intervalos de 95%.
-#   Figura 4  Conglomerados de trayectorias: (a) dendrograma de Ward;
+#   Figura 4  Efecto sobre el rango esperado de destino por percentil de
+#             origen (p10 a p90), con intervalos de 95%: diseño municipal con
+#             el aumento (principal) y con el nivel de homicidios, y diseño
+#             estatal. Asterisco: el referente de EE. UU. en p25 (-1.57).
+#   Figura 5  Conglomerados de trayectorias: (a) dendrograma de Ward;
 #             (b) silueta media por número de conglomerados; (c) trayectoria
 #             media de cada conglomerado con bandas de más/menos una d.e.
-#   Figura 5  LISA bivariado: movilidad del municipio contra (a) la tasa de
+#   Figura 6  LISA bivariado: movilidad del municipio contra (a) la tasa de
 #             homicidio y (b) el aumento de homicidios de sus vecinos.
 #   Anexo G   G1 LISA de la violencia; G2 índice de cuatro delitos; G3 cada
 #             delito; G4 movilidad; G5 riqueza de origen y de destino;
@@ -147,14 +152,46 @@ legend("bottom", legend = c("Ventana formativa previa al repunte", "Ventana form
        pch = c(21, 15), pt.bg = c("white", NA), col = c(AZUL, ROJO), lty = 1, lwd = 1.2, horiz = TRUE, bty = "n", cex = 0.9, xpd = TRUE)
 cerrar("figura_3_evento.png")
 
-}  # fin de las figuras 2 y 3, que usan la encuesta
 
 # ------------------------------------------------------------- Figura 4
+# Perfil del efecto por percentil de origen: lo que antes era un cuadro. Lee
+# el perfil municipal que guarda 14_municipal_inegi.R y el estatal de
+# 10_disenio_estatal.R; no estima nada nuevo.
+perf <- readRDS(file.path(RUTAS$resultados, "municipal_inegi.rds"))$complementos$perfil_municipal_inegi
+perf_est <- est$movilidad_absoluta$por_percentil
+a_df <- function(l) data.frame(p = 100 * sapply(l, `[[`, "percentil"), e = sapply(l, `[[`, "efecto"),
+                               lo = sapply(l, `[[`, "ic_bajo"), hi = sapply(l, `[[`, "ic_alto"))
+SER <- list(list(d = a_df(perf$D_aum), etq = "Diseño municipal: aumento de homicidios (principal)", col = ROJO, pch = 15, lty = 1, dx = -1.4),
+            list(d = a_df(perf$D_niv), etq = "Diseño municipal: nivel de homicidios", col = AZUL, pch = 21, lty = 2, dx = 0),
+            list(d = a_df(perf_est), etq = "Diseño estatal: índice de cuatro delitos", col = GRIS, pch = 17, lty = 3, dx = 1.4))
+comprobar("El perfil de la figura 4 tiene los cinco percentiles en las tres series",
+          all(sapply(SER, function(s) identical(s$d$p, c(10, 25, 50, 75, 90)))))
+yl <- range(c(unlist(lapply(SER, function(s) c(s$d$lo, s$d$hi))), SHARKEY, 0))
+abrir("figura_4_perfil_percentil.png", ANCHO, 3.6)
+par(mar = c(3.6, 4.6, 0.8, 0.8), mgp = c(2.4, 0.6, 0))
+lienzo(c(5, 95), yl * 1.05, "Percentil de origen", "Efecto sobre el rango esperado de destino\n(puntos de rango por d.e. de violencia)",
+       c(10, 25, 50, 75, 90))
+abline(h = 0, col = NEGRO, lwd = 0.8)
+for (s in SER) {
+  x <- s$d$p + s$dx
+  arrows(x, s$d$lo, x, s$d$hi, angle = 90, code = 3, length = 0.025, col = s$col, lwd = 1.1)
+  lines(x, s$d$e, lty = s$lty, col = s$col, lwd = 1)
+  points(x, s$d$e, pch = s$pch, col = s$col, bg = "white", cex = 1.05)
+}
+points(25 + 2.8, SHARKEY, pch = 8, col = NEGRO, cex = 1.1, lwd = 1.2)
+text(25 + 4.2, SHARKEY, "Referente de EE. UU. (p25)", adj = c(0, 0.5), cex = 0.82, col = NEGRO)
+legend("bottomleft", legend = sapply(SER, `[[`, "etq"), pch = sapply(SER, `[[`, "pch"), lty = sapply(SER, `[[`, "lty"),
+       col = sapply(SER, `[[`, "col"), pt.bg = "white", bty = "n", cex = 0.82, seg.len = 2.4)
+cerrar("figura_4_perfil_percentil.png")
+
+}  # fin de las figuras 2, 3 y 4, que usan la encuesta
+
+# ------------------------------------------------------------- Figura 5
 cg <- readRDS(file.path(RUTAS$clean, "conglomerados.rds"))
 cr <- readRDS(file.path(RUTAS$resultados, "conglomerados.rds"))$conglomerados
 ward <- cg$ward; Fm <- cg$Fm; h <- cg$h
 COLS_CG <- c(AZUL, ROJO, VERDE)
-abrir("figura_4_conglomerados.png", 10.4, 8.0, puntos = 10)
+abrir("figura_5_conglomerados.png", 10.4, 8.0, puntos = 10)
 layout(matrix(c(1, 2, 3, 3), 2, byrow = TRUE), widths = c(1.55, 1), heights = c(1, 1.05))
 par(mar = c(4.2, 4.4, 2.2, 0.8), mgp = c(2.6, 0.6, 0))
 # Cada rama toma el color de su conglomerado; las uniones por encima del corte
@@ -194,7 +231,7 @@ legend("topleft", legend = sapply(tray, function(t) sprintf("Conglomerado %d: %d
        lty = sapply(tray, function(t) EST_CG[[t$p$cg]][1]), pch = sapply(tray, function(t) EST_CG[[t$p$cg]][2]),
        col = COLS_CG[sapply(tray, function(t) t$p$cg)], bty = "n", seg.len = 2.6)
 title("(c) Trayectoria media de cada conglomerado", font.main = 1, cex.main = 1.05)
-cerrar("figura_4_conglomerados.png")
+cerrar("figura_5_conglomerados.png")
 
 # ------------------------------------------------------------- mapas
 archivo_mapa <- file.path(RUTAS$tablas, "espacial_municipios.gpkg")
@@ -236,7 +273,7 @@ if (EJECUTAR_ESPACIAL && file.exists(archivo_mapa)) {
                `4` = "Origen rico, vecinos tranquilos", `0` = "No significativo")
   NOTA_BIV <- "LISA bivariado. La violencia de los vecinos sale de los 2 469 municipios (vecindad reina); 999 permutaciones condicionales, p < 0.05."
 
-  if (HAY_EMOVI) dos_paneles("figura_5_lisa_bivariado.png",
+  if (HAY_EMOVI) dos_paneles("figura_6_lisa_bivariado.png",
               list("qb_v_nivel", BIV, "a) Movilidad del municipio contra la tasa de homicidio de sus vecinos, 2007-2017", con),
               list("qb_v_aumento", BIV, "b) Movilidad del municipio contra el aumento de homicidios de sus vecinos", con), NOTA_BIV)
   dos_paneles("figura_G1_lisa_violencia.png",
@@ -289,6 +326,6 @@ if (EJECUTAR_ESPACIAL && file.exists(archivo_mapa)) {
 }
 
 comprobar("Se escribieron todas las figuras",
-          all(file.exists(file.path(RUTAS$figuras, ESCRITAS))) && length(ESCRITAS) == (if (HAY_EMOVI) 4 else 2) + (if (EJECUTAR_ESPACIAL) (if (HAY_EMOVI) 7 else 2) else 0),
+          all(file.exists(file.path(RUTAS$figuras, ESCRITAS))) && length(ESCRITAS) == (if (HAY_EMOVI) 5 else 2) + (if (EJECUTAR_ESPACIAL) (if (HAY_EMOVI) 7 else 2) else 0),
           sprintf("(%d archivos)", length(ESCRITAS)))
 escribir_log("23_figuras")

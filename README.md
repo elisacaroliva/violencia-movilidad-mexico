@@ -21,7 +21,7 @@ El paquete parte de las bases públicas originales y produce todas las cifras, c
 
 | Datos disponibles | Qué corre |
 |---|---|
-| Sólo lo que trae el repositorio | Población (CONAPO), índices de violencia del SESNSP, homicidios del INEGI (a partir de los paneles agregados de `data/insumos/defunciones`), conglomerados de trayectorias, años de quiebre, choque de la recesión, estadística espacial de la violencia y las figuras 1, 4, G1 y G3. Los scripts que necesitan la encuesta quedan como "omitido" en `output/logs/tiempos_y_estado.csv`. |
+| Sólo lo que trae el repositorio | Población (CONAPO), índices de violencia del SESNSP, homicidios del INEGI (a partir de los paneles agregados de `data/insumos/defunciones`), conglomerados de trayectorias, años de quiebre, choque de la recesión, estadística espacial de la violencia y las figuras 1, 5, B1 y B3 (archivos `figura_1`, `figura_5`, `figura_G1` y `figura_G3`). Los scripts que necesitan la encuesta quedan como "omitido" en `output/logs/tiempos_y_estado.csv`. |
 | Más la ESRU-EMOVI 2023 del CEEY | Todo el artículo: los dos diseños, las pruebas de robustez, la estadística espacial de la movilidad, el bosque causal y todas las figuras. La llave municipal del CEEY agrega el análisis de migración entre municipios. |
 
 `resultados_publicados/` contiene la salida de la corrida completa: `resultados.json` con todas las cifras, un CSV por cuadro, las figuras y los logs con las comprobaciones. Sirve para consultar los resultados sin correr nada y para cotejar una réplica.
@@ -65,30 +65,31 @@ output/        resultados.json, tablas, figuras y logs de cada corrida
 
 ## Del artículo al código
 
+La numeración sigue la versión corregida del artículo; los anexos A (detalle metodológico) y B (mapas) corresponden a los anexos F y G del borrador. Los archivos de los mapas del anexo B conservan el nombre `figura_G1` a `figura_G6`.
+
 | Artículo | Script |
 |---|---|
-| Fig. 1 (delitos registrados) | `02_panel_sesnsp_estatal.R` → `serie_nacional_delitos.csv` |
-| §3: índices de activos, muestra | `03_emovi_muestra.R` |
-| Cuadro 1 (descriptivos) | `10_disenio_estatal.R` |
-| §4.1 (comparaciones simples) | `10_disenio_estatal.R`, sección J |
-| Cuadro 2 y fig. 3a (diseño estatal) | `10_disenio_estatal.R` |
-| Cuadro 3 y fig. 4 (conglomerados) | `12_conglomerados.R` |
-| Cuadro 4 (tres definiciones del tratamiento) | `13_inegi_estatal.R` |
-| **Cuadro 5 y fig. 3b (diseño principal)** | `14_municipal_inegi.R` |
-| Cuadro 6 (placebo, sin corresidentes, migración) | `14_municipal_inegi.R` |
-| Cuadro 6 (vecinos) | `17_espacial.R` |
-| Cuadro 6 (delitos por separado) | `15_terciles_y_delitos.R` |
-| Cuadro 7 (efecto por percentil de origen) | `10_disenio_estatal.R` (K) y `14_municipal_inegi.R` (G) |
-| Cuadro 8 (mecanismo por delito) | `15_terciles_y_delitos.R` |
-| Cuadro 9 (otros desenlaces) | `16_desenlaces_alternativos.R` |
-| Cuadro 10 y fig. 5 (estadística espacial) | `17_espacial.R` |
-| Cuadros F3 y F4 | `10_disenio_estatal.R` (I) y `11_municipal_sesnsp.R` |
-| Cuadro F1 (dosis refechada con años de quiebre) | `18_refechado_quiebres.R` |
-| Recesión de 2008-2009 (PIB estatal) | `19_recesion_2008.R` |
-| Cuadro F2 (siete formas del índice; corresidentes) | `20_indices_alternativos.R` |
-| Cuadro F5 (cotejo con el CEEY), transiciones, trabajo del padre | `21_transiciones_y_cotejo_ceey.R` |
-| Figuras 1 a 5 y G1 a G6 | `23_figuras.R` (en `output/figuras`) |
-| Cuadro 8, panel C (bosque causal) | `22_bosque_causal.R` |
+| Figura 1 (delitos registrados) | `02_panel_sesnsp_estatal.R`; se dibuja en `23_figuras.R` |
+| Sección 3.1 (índices de activos y muestra) | `03_emovi_muestra.R` |
+| Cuadro 1 y figura 2 (descriptivos y dosis estatal) | `10_disenio_estatal.R`; `23_figuras.R` |
+| Sección 4.1 (comparaciones simples) | `10_disenio_estatal.R` |
+| **Cuadro 2 y figura 3b (diseño municipal, seis medidas)** | `14_municipal_inegi.R`; renglón 6 en `17_espacial.R` |
+| Cuadro 3, paneles A y B (inferencia, violencia previa, composición y migración) | `14_municipal_inegi.R` y `20_indices_alternativos.R` |
+| Cuadro 3, panel C (vecinos) | `17_espacial.R` |
+| Figura 4 (efecto por percentil de origen) | `10_disenio_estatal.R` y `14_municipal_inegi.R`; se dibuja en `23_figuras.R` |
+| Cuadro 4 (heterogeneidad por delito y por origen; bosque causal) | `15_terciles_y_delitos.R`, `21_transiciones_y_cotejo_ceey.R` y `22_bosque_causal.R` |
+| Cuadro 5 (otras variables de resultado) | `16_desenlaces_alternativos.R` |
+| Cuadro 6 y figura 3a (diseño estatal) | `10_disenio_estatal.R` |
+| Figura 5 y cuadro A1 (conglomerados) | `12_conglomerados.R`; `23_figuras.R` |
+| Cuadro 7, figura 6 y figuras B1 a B6 (estadística espacial) | `17_espacial.R`; `23_figuras.R` |
+| Cuadro A2 (dosis refechada) | `18_refechado_quiebres.R` |
+| Cuadro A3 (siete formas del índice) | `20_indices_alternativos.R` |
+| Cuadro A4 (tres definiciones del tratamiento estatal) | `13_inegi_estatal.R` |
+| Cuadro A5 (heterogeneidad y primera etapa estatal) | `10_disenio_estatal.R` |
+| Cuadro A6 (cada delito por separado) | `15_terciles_y_delitos.R` |
+| Cuadro A7 (conteos contra tasas) | `11_municipal_sesnsp.R` |
+| Cuadro A8 (cotejo con el CEEY) | `21_transiciones_y_cotejo_ceey.R` |
+| Anexo A.9 (recesión de 2008-2009) | `19_recesion_2008.R` |
 
 ## Decisiones de método que conviene conocer
 
