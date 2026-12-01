@@ -4,6 +4,14 @@ Registro de decisiones, validaciones y resultados del paquete en R. Las entradas
 
 ---
 
+## Entrada 8 — 1 de diciembre de 2026 — Cierre de la base metodológica
+
+- **No se crea más código, validación ni propuesta metodológica.** La base metodológica que existe (scripts 01 a 24 y 99, y la salida en `resultados_publicados/`) es la que queda para el artículo.
+- **Lo que sigue es robustecer el texto del artículo.** Las correcciones solo cambian la perspectiva, reestructuran oraciones o se fundamentan en la literatura que el artículo ya cita, y se apoyan en las cifras ya calculadas. El texto no afirma nada que no pueda contrastarse con ellas.
+- **Características aceptadas de la medición.** El destino se mide en la adultez temprana y parte de los expuestos vive con sus padres; el origen es retrospectivo, a los 14 años, incluido el municipio de esa edad. Son el alcance del resultado, no errores.
+
+---
+
 ## Entrada 7 — 30 de noviembre de 2026 — Script 24 en el paquete, cuadros de la versión final y validación pública
 
 ### Por qué
