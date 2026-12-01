@@ -4,6 +4,71 @@ Registro de decisiones, validaciones y resultados del paquete en R. Las entradas
 
 ---
 
+## Entrada 7 — 30 de noviembre de 2026 — Script 24 en el paquete, cuadros de la versión final y validación pública
+
+### Por qué
+
+La segunda ronda de comentarios del artículo (28 de noviembre) agregó pruebas al diseño municipal que se calcularon con `24_revision_comentarios.R`. El script existía y se había corrido en la carpeta local, pero no estaba en `00_correr_todo.R`, no guardaba sus comprobaciones, no estaba en el README ni en esta bitácora, y no se había subido a GitHub. Las cifras del cuadro 3, del cuadro A2 y de las secciones 4.3 y 4.5 del artículo no se podían replicar desde el repositorio.
+
+Esta entrada corrige lo dicho en la entrada 5: los efectos fijos de municipio por rango (comentario 19) sí se estimaron, en el bloque A2 del script 24, porque la segunda ronda de comentarios los pidió y el artículo final los reporta.
+
+### Qué hace el script 24
+
+Pone a prueba la identificación del diseño principal (aumento de homicidios del INEGI, municipios comparados dentro de su entidad). Parte de la misma especificación que el script 14 y comprueba que la reproduce.
+
+| Bloque | Prueba | Dónde está en el artículo |
+|---|---|---|
+| A1 | Agrega la medida municipal sola y su interacción con el rango | Cuadro 3, renglón 4 |
+| A2 | Efectos fijos de municipio y de municipio por rango | Cuadro 3, renglón 5 |
+| A3 | Pendiente de las cohortes no expuestas contra el aumento futuro | Sección 4.3 |
+| B1 | Errores de Conley con cortes de 50, 100 y 200 km | Cuadro 3, renglón 3 y nota |
+| B2 | Errores agrupados por entidad | Cuadro 3, renglón 2 |
+| C1 | Exposición anual de cada cohorte en su municipio | Cuadro 3, renglón 7 |
+| C2 | Ventana de los 14 a los 18 años | Cuadro 3, renglón 8 |
+| C3 | La exposición entre los 10 y los 13 años contra el rango de origen | Sección 4.5 |
+| D1 | Incluye a quienes migraron a otra entidad | Cuadro 3, renglón 11 |
+| D2 | Heterogeneidad por sexo | Cuadro 3, renglón 13 y sección 5.2 |
+| E | Equilibrio de características municipales previas al repunte | Cuadro A2 y sección 4.2 |
+
+### Cambios al código
+
+1. **`00_correr_todo.R`.** Corre el 24 después del 23 y antes del 99. En la versión de GitHub, el 24 está en la lista de scripts que necesitan la ESRU-EMOVI 2023, así que sin la encuesta queda como "omitido".
+2. **`24_revision_comentarios.R`.**
+   - Guarda sus comprobaciones y su log con `escribir_log()`, como los demás scripts. Antes el log se escribía, pero las comprobaciones no llegaban a `output/tablas/comprobaciones.csv`.
+   - La comprobación de la especificación base ya no compara contra un número escrito a mano (−0.0322). Si existe la salida del script 14, compara contra ella con tolerancia de 1e-8.
+   - Guarda su resultado bajo la clave `revision_comentarios`, para que entre a `output/resultados.json` como un solo bloque y no como doce claves sueltas.
+   - Escribe dos tablas: `cuadro3_revision_comentarios.csv` (sus renglones del cuadro 3) y `cuadroA2_equilibrio_municipal.csv`.
+3. **`99_resumen_y_validaciones.R`.** Dos comprobaciones nuevas de consistencia entre módulos: el 24 parte del mismo coeficiente y la misma muestra que el 14, y sus errores agrupados por entidad son los mismos que los del 14.
+4. **`README.md`.** La tabla "Del artículo al código" sigue la numeración de la versión final del artículo (cuadros 1 a 7, figuras 1 a 3, cuadros A1 a A3) e incluye el archivo de salida de cada cuadro y figura. Los archivos de figura conservan sus nombres: la figura 2 del artículo es `figura_3_evento.png` y la figura 3 es `figura_4_perfil_percentil.png`. Las salidas que salieron del artículo por extensión se listan aparte como material de consulta.
+
+### Comprobación
+
+- El script 24 se corrió en Linux (R 4.3.3) con las bases intermedias de la carpeta local. El log salió idéntico al de la corrida en Windows del 29 de noviembre, línea por línea, salvo el texto de la comprobación que se reescribió.
+- Después se corrió el 99. `output/resultados.json` quedó igual que antes, con una sola clave nueva (`revision_comentarios`).
+- Comprobaciones del paquete: 76 pasan, 0 por revisar y 28 diagnósticos informativos.
+
+### Cifras del script 24 (por d.e. de la medida principal)
+
+- **Base:** β₃ = −0.0322 (0.0207).
+- **A1:** −0.0157 (0.0237). **A2:** −0.0181 (0.0251). **A3:** −0.0152 (0.0100), p = 0.13.
+- **Conley:** ee de 0.0195, 0.0182 y 0.0187 con 50, 100 y 200 km. **Por entidad:** 0.0247.
+- **C1:** −0.0360 (0.0238); su correlación con la dosis principal es 0.764. **C2:** −0.0230 (0.0179). **C3:** +0.00 (1.06) puntos, p = 0.999.
+- **D1:** −0.0344 (0.0205), con 17 730 personas; 14.4 % migró de entidad. **D2:** diferencia mujeres menos hombres +0.0247 (0.0404), p = 0.54.
+- **E:** ninguna característica previa se asocia con el aumento municipal (todas con p de 0.43 o más).
+
+### Validación de la versión pública (sólo GitHub)
+
+Elisa corrió el 30 de noviembre una copia del repositorio sin la encuesta.
+
+- **Estado.** Todos los scripts públicos terminaron en `ok` y los que necesitan la encuesta quedaron en "omitido".
+- **Comprobaciones.** 30 pasan, 0 por revisar.
+- **Cotejo con `resultados_publicados/`.** Coinciden 505 de 512 cifras comparables. Las siete diferencias son esperadas:
+  - `espacial.municipios_movilidad` sale en 0 en lugar de 543, porque la movilidad municipal necesita la encuesta;
+  - seis estadísticos z de Moran por delito difieren en la primera o segunda decimal. `17_espacial.R` fija la semilla una vez al inicio, y sin la encuesta se salta la parte de la movilidad, así que los sorteos posteriores son otros. Los I de Moran no dependen de los sorteos.
+- **La copia era anterior al último commit.** Tenía las versiones previas de `README.md`, `BITACORA.md` y los scripts 14, 20 y 23 (por eso produjo `figura_4_conglomerados.png` con la numeración vieja). Los scripts 14 y 20 se omiten sin la encuesta, así que el resultado de la validación no cambia, pero conviene repetirla con la versión actual del repositorio.
+
+---
+
 ## Entrada 6 — 26 de noviembre de 2026 — Numeración final del artículo y versión pública
 
 ### Numeración del artículo

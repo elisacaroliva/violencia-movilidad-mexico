@@ -16,7 +16,8 @@
 #               18 dosis refechada con años de quiebre · 19 recesión 2008-09 ·
 #               20 formas del índice y corresidentes · 21 transiciones,
 #               trabajo del padre y cotejo con el CEEY · 22 bosque causal ·
-#               23 figuras · 99 resumen y validaciones
+#               23 figuras · 24 pruebas adicionales del diseño municipal
+#               (revisión de comentarios) · 99 resumen y validaciones
 #
 # Sin los microdatos de la ESRU-EMOVI 2023 (CEEY) el paquete corre la parte
 # que sólo usa fuentes públicas y marca como "omitido" lo demás; ver
@@ -36,7 +37,7 @@ Sys.setenv(REPLICA_RAIZ = RAIZ)
 # se omiten y el estado lo dice; los que mezclan fuentes corren su parte pública.
 REQUIEREN_EMOVI <- c("03_emovi_muestra", "10_disenio_estatal", "11_municipal_sesnsp", "14_municipal_inegi",
                      "15_terciles_y_delitos", "16_desenlaces_alternativos", "20_indices_alternativos",
-                     "21_transiciones_y_cotejo_ceey", "22_bosque_causal")
+                     "21_transiciones_y_cotejo_ceey", "22_bosque_causal", "24_revision_comentarios")
 
 PASOS <- c(
   "scripts/limpieza/01_poblacion.R",
@@ -58,6 +59,7 @@ PASOS <- c(
   "scripts/resultados/21_transiciones_y_cotejo_ceey.R",
   if (EJECUTAR_BOSQUE) "scripts/resultados/22_bosque_causal.R",
   "scripts/resultados/23_figuras.R",
+  "scripts/resultados/24_revision_comentarios.R",   # cuadro 3 (parte) y cuadro A2
   "scripts/resultados/99_resumen_y_validaciones.R"
 )
 

@@ -1,0 +1,4 @@
+"script","comprobacion","resultado","detalle"
+"24_revision_comentarios","La especificación base reproduce el diseño principal del script 14","pasa","(b3 -0.032173 frente a -0.032173)"
+"24_revision_comentarios","Todos los municipios de la muestra tienen centroide","pasa",""
+"24_revision_comentarios","Exposición anual completa (sin faltantes)","pasa",""

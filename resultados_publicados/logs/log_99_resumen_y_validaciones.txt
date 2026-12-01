@@ -2,7 +2,7 @@
 ==============================================================================
 99. RESUMEN Y COMPROBACIONES
 ==============================================================================
-  Módulos reunidos: bosque_causal, conglomerados, desenlaces_alternativos, espacial, espacial2, delitos_separados, semilla, muestra, descriptivas, principal, capas, potencia, permutacion, evento_estatal, heterogeneidad, primera_etapa, corr_entidades, pendiente_por_cohorte, movilidad_absoluta, indices_alternativos, inegi, municipal_inegi, complementos, municipal, recesion, redatado, terciles_origen, transiciones, cotejo_ceey
+  Módulos reunidos: bosque_causal, conglomerados, desenlaces_alternativos, espacial, espacial2, delitos_separados, semilla, muestra, descriptivas, principal, capas, potencia, permutacion, evento_estatal, heterogeneidad, primera_etapa, corr_entidades, pendiente_por_cohorte, movilidad_absoluta, indices_alternativos, inegi, municipal_inegi, complementos, municipal, recesion, redatado, revision_comentarios, terciles_origen, transiciones, cotejo_ceey
 
 ==============================================================================
 CONSISTENCIA ENTRE MÓDULOS
@@ -12,10 +12,12 @@ CONSISTENCIA ENTRE MÓDULOS
   [pasa   ] El diseño estatal dentro de la lista de desenlaces reproduce el modelo estatal principal 
   [pasa   ] Las muestras municipales de los distintos módulos coinciden 
   [diagnóstico] Diseño principal estimado en el módulo espacial (municipios del mapa) frente al módulo 14 (b3 -0.0322 frente a -0.0322)
+  [pasa   ] Las pruebas adicionales (script 24) parten del diseño principal del script 14 (b3 -0.032173 frente a -0.032173; n 15529 frente a 15529)
+  [pasa   ] Los errores agrupados por entidad del script 24 coinciden con los del script 14 
   [pasa   ] El efecto en p25 está entre los efectos en p10 y p90 (el perfil es lineal en el percentil) 
 
 ==============================================================================
 RESUMEN DE COMPROBACIONES
 ==============================================================================
 
-  Comprobaciones: 70 pasan, 0 por revisar, 28 diagnósticos informativos
+  Comprobaciones: 76 pasan, 0 por revisar, 28 diagnósticos informativos

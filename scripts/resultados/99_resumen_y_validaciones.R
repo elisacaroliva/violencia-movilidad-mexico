@@ -50,6 +50,14 @@ if (!is.null(RR$espacial$derrames) && !is.null(RR$municipal_inegi)) {
   diagnostico("Diseño principal estimado en el módulo espacial (municipios del mapa) frente al módulo 14",
               sprintf("(b3 %.4f frente a %.4f)", RR$espacial$derrames$propio$terminos$D_aum$b3, RR$municipal_inegi$estimaciones$aum$b3))
 }
+if (!is.null(RR$revision_comentarios) && !is.null(RR$municipal_inegi)) {
+  rc <- RR$revision_comentarios; e14 <- RR$municipal_inegi$estimaciones$aum
+  comprobar("Las pruebas adicionales (script 24) parten del diseño principal del script 14",
+            abs(rc$base$b3 - e14$b3) < 1e-8 && rc$base$n == RR$municipal_inegi$n,
+            sprintf("(b3 %.6f frente a %.6f; n %d frente a %d)", rc$base$b3, e14$b3, rc$base$n, RR$municipal_inegi$n))
+  comprobar("Los errores agrupados por entidad del script 24 coinciden con los del script 14",
+            abs(rc$B2_entidad$se - e14$se_por_entidad) < 1e-8)
+}
 if (!is.null(RR$movilidad_absoluta) && !is.null(RR$principal)) {
   comprobar("El efecto en p25 está entre los efectos en p10 y p90 (el perfil es lineal en el percentil)",
             {e <- sapply(RR$movilidad_absoluta$por_percentil, `[[`, "efecto"); e[2] >= min(e[1], e[5]) && e[2] <= max(e[1], e[5])})
@@ -59,9 +67,12 @@ if (!is.null(RR$movilidad_absoluta) && !is.null(RR$principal)) {
 # resultados_publicados/ guarda la salida de la corrida completa (con los
 # microdatos de la encuesta). Quien corre el paquete puede ver aquí qué cifras
 # reproduce exactamente: todas, si tiene todas las bases; sólo las de fuentes
-# públicas, si no. Con la misma semilla también coinciden las cantidades que
-# dependen de sorteos (permutaciones, k-medias, LISA), salvo diferencias de
-# plataforma o de versión de los paquetes.
+# públicas, si no. Con todas las bases y la misma semilla también coinciden
+# las cantidades que dependen de sorteos (permutaciones, k-medias, LISA), salvo
+# diferencias de plataforma o de versión de los paquetes. Sin la encuesta, los
+# z de Moran por delito del script 17 cambian ligeramente (la semilla se fija
+# una vez y se saltan los sorteos de la movilidad) y el número de municipios
+# con movilidad sale en cero.
 ref_arch <- file.path(RAIZ, "resultados_publicados", "resultados.json")
 if (file.exists(ref_arch)) {
   titulo("COTEJO CON LOS RESULTADOS PUBLICADOS")
