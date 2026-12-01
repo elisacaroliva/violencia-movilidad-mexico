@@ -9,6 +9,7 @@ Registro de decisiones, validaciones y resultados del paquete en R. Las entradas
 - Se reescribieron los comentarios de los 24 scripts para que un lector que no conoce el proyecto entienda qué hace cada parte: encabezado con propósito, insumos, salidas y correspondencia con los cuadros y figuras de la versión final del artículo; secciones marcadas con el formato de RStudio (`# Título ----`), que aparecen en el índice del editor.
 - Se quitaron los comentarios sobre el historial de revisiones y se corrigieron dos descripciones que no coincidían con el código (las figuras que se dibujan sin la encuesta en `23_figuras.R` y la referencia de numeración de cuadros en `10_disenio_estatal.R`).
 - El código no cambió: con el analizador de R se comprobó que los 24 archivos producen exactamente la misma secuencia de instrucciones que antes. Los resultados de `resultados_publicados/` siguen vigentes.
+- El README se reescribió para un lector externo: pregunta, medición, estrategia empírica (modelo, supuesto de identificación, inferencia), pruebas de validez, muestras, qué se replica con cada conjunto de datos, verificaciones internas y correspondencia entre el artículo y el código.
 
 ---
 
