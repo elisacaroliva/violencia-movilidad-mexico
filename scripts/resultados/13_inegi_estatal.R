@@ -1,7 +1,6 @@
-# =============================================================================
 # 13_inegi_estatal.R — diseño estatal con tres definiciones del tratamiento y
 #                      comparación entre fuentes de violencia
-# =============================================================================
+#
 # Propósito
 #   La serie del SESNSP empieza en 1997, cuando varias entidades ya eran
 #   violentas. Con las actas de defunción del INEGI desde 1990 se pregunta si
@@ -13,12 +12,13 @@
 #   permutación de b3 y del efecto en p25.
 #   Además compara las dos fuentes (SESNSP e INEGI) celda por celda.
 # Salida: output/resultados/inegi.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("13. DISEÑO ESTATAL: TRES DEFINICIONES DEL TRATAMIENTO")
 exigir_poblacion_municipal()
 
+# Medidas del INEGI por entidad ----
 E <- leer_limpio("inegi_estatal")                 # homicidios INEGI y población CONAPO por entidad y año
 media_periodo <- function(a0, a1) { x <- E[E$anio >= a0 & E$anio <= a1, ]; tapply(x$tasa, x$cve, mean) }
 pre <- media_periodo(1990, 1997); post <- media_periodo(2007, 2017)
@@ -27,6 +27,7 @@ INDICES <- list(`INEGI nivel 2007-17` = zscore(log1p(post)),
 
 saveRDS(INDICES, file.path(RUTAS$clean, "inegi_estatal_indices.rds"))
 
+# Serie nacional y comparación de fuentes ----
 # Serie nacional de homicidios del INEGI (suma de homicidios entre suma de población)
 nac <- aggregate(cbind(homicidios, pob) ~ anio, data = E, FUN = sum)
 serie <- setNames(as.list(nac$homicidios / nac$pob * 1e5), nac$anio)
@@ -50,7 +51,11 @@ comp_ses <- list(celdas = nrow(cmp), correlacion = cor(cmp$tasa, cmp$tasa_ses),
 registrar(sprintf("  INEGI contra SESNSP, %d celdas: correlación %.3f; brecha por entidad de %+.0f%% a %+.0f%%",
                   comp_ses$celdas, comp_ses$correlacion, 100 * comp_ses$brecha_min, 100 * comp_ses$brecha_max))
 
-# Estimaciones con cada definición: requieren la encuesta (ESRU-EMOVI).
+# Estimaciones con cada definición ----
+# Requieren la encuesta (ESRU-EMOVI). El renglón del SESNSP se toma de la
+# salida del script 10; las dos medidas del INEGI se estiman aquí con la misma
+# especificación. Ambas ya están estandarizadas entre las 32 entidades, así
+# que la escala es 1.
 medidas <- list(); share_pre <- NA
 if (HAY_EMOVI) {
   M <- leer_limpio("muestra_estatal")
@@ -83,6 +88,7 @@ if (HAY_EMOVI) {
   share_pre <- mean(fraccion_ventana(M$nac, 10, 18, 1990, 1997) > 0)
 }
 
+# Comprobaciones y salidas ----
 comprobar("Las dos medidas del INEGI están estandarizadas entre las 32 entidades",
           all(sapply(INDICES, function(x) abs(mean(x)) < 1e-10 && abs(sd(x) - 1) < 1e-10)))
 comprobar("Panel del INEGI completo: 32 entidades x 31 años", nrow(E) == 32 * 31)

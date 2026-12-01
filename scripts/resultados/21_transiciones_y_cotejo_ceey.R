@@ -1,7 +1,6 @@
-# =============================================================================
 # 21_transiciones_y_cotejo_ceey.R — matrices de transición, canal del trabajo
 #                                   del padre y cotejo con las cifras del CEEY
-# =============================================================================
+#
 # Propósito
 #   A. Canal del negocio familiar (diseño estatal). La extorsión golpea a
 #      quien tiene un negocio: si ése es el canal, la triple diferencia debería
@@ -22,19 +21,25 @@
 #      calculan los quintiles: dentro de cada cohorte de nacimiento (como en
 #      este artículo) o sobre toda la población de 25 a 64 años (como el
 #      CEEY), y de si la región es la de los 14 años o la actual.
+#
+# Correspondencia con el artículo: cuadro 4 (con el script 15) y cuadro A3
+# (cotejo con el CEEY).
 # Salida: output/resultados/transiciones.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("21. TRANSICIONES, TRABAJO DEL PADRE Y COTEJO CON EL CEEY")
 
+# Datos ----
 df <- leer_limpio("emovi_construida")
 M <- leer_limpio("muestra_estatal")
 K <- escala_intensidad(M); PEND <- pendiente(M$r_ori, M$r_des, M$factor)
 num <- function(x) suppressWarnings(as.numeric(x))
 media_w <- function(y, w) sum(w * y) / sum(w)
 
-# ------------------------------------------------------------------ A
+# A. Triple diferencia según el trabajo del padre ----
+# p49: trabajo del principal sostén del hogar a los 14 años. Negocio propio
+# (4, 5, 6), asalariado (1, 2), jornalero (3) u otro.
 titulo("A. TRIPLE DIFERENCIA SEGÚN EL TRABAJO DEL PADRE A LOS 14 AÑOS")
 p49 <- num(M$p49)
 M$padre <- ifelse(p49 %in% c(4, 5, 6), "negocio", ifelse(p49 %in% c(1, 2), "asalariado", ifelse(p49 %in% 3, "jornalero", "otro")))
@@ -50,7 +55,9 @@ for (g in c("negocio", "asalariado", "jornalero")) {
 diagnostico("Clasificación del trabajo del padre", sprintf("(negocio propio %.1f%%, asalariado %.1f%%, jornalero %.1f%%, otro o sin dato %.1f%%)",
             100 * mean(M$padre == "negocio"), 100 * mean(M$padre == "asalariado"), 100 * mean(M$padre == "jornalero"), 100 * mean(M$padre == "otro")))
 
-# ------------------------------------------------------------------ B
+# B. Transiciones por quintil ----
+# lpm(): modelo lineal de probabilidad del desenlace binario sobre la dosis,
+# con efectos fijos de entidad y de año de nacimiento.
 titulo("B. TRANSICIONES POR QUINTIL (modelo lineal de probabilidad)")
 lpm <- function(d, y, etq) {
   X <- cbind(const = 1, dosis = d$dosis, dummies(as.integer(d$p19), "e_"), dummies(as.integer(d$nac), "c_"))
@@ -63,7 +70,9 @@ lpm <- function(d, y, etq) {
 q1 <- M[M$q_ori == 1, ]; q5 <- M[M$q_ori == 5, ]
 TR <- list(lpm(q1, q1$q_des == 1, "Quedarse en el quintil más bajo (origen Q1)"),
            lpm(q5, q5$q_des == 5, "Quedarse en el quintil más alto (origen Q5)"))
-# Tipo de cambio entre la pendiente y la permanencia en Q1, celdas entidad x grupo de nacimiento
+# Tipo de cambio entre la pendiente y la permanencia en Q1: en celdas entidad
+# x grupo de nacimiento (con al menos 60 personas y 15 en Q1), regresión de la
+# tasa de permanencia en Q1 sobre la pendiente rango-rango de la celda.
 M$gc <- cut(M$nac, c(1958, 1970, 1978, 1986, 1998), labels = paste0("g", 1:4))
 cel <- do.call(rbind, lapply(split(M, list(M$p19, M$gc), drop = TRUE), function(s) {
   if (nrow(s) < 60 || sum(s$q_ori == 1) < 15) return(NULL)
@@ -75,7 +84,10 @@ registrar(sprintf("  Tipo de cambio (%d celdas): +1 en la pendiente sube la perm
 registrar(sprintf("  EMD de la transición expresado en pendiente: %.3f (%.0f%% de la pendiente base)", emd_tr, 100 * emd_tr / PEND))
 comprobar("Las tasas de transición de cada celda están entre 0 y 1", all(cel$tasa >= 0 & cel$tasa <= 1))
 
-# ------------------------------------------------------------------ C
+# C. Cotejo con las cifras publicadas por el CEEY ----
+# Variante A: quintiles dentro de la cohorte y región a los 14 años (la
+# definición de este proyecto). B: quintiles sobre toda la muestra, región a
+# los 14. C: como B, con la región actual.
 titulo("C. COTEJO CON LAS CIFRAS PUBLICADAS POR EL CEEY")
 # Cifras del boletín del 30 de junio de 2025 y de la presentación del Informe
 # de Movilidad Social en México 2025 (CEEY), en por ciento.
@@ -117,6 +129,7 @@ CEEY_COMP <- list(
   fuente = "CEEY, boletín de prensa del 30 de junio de 2025, Informe de Movilidad Social en México 2025",
   definicion = "Toda la ESRU-EMOVI 2023 (25 a 64 años); quintiles del índice de activos dentro de cada cohorte; región a los 14 años")
 
+# Salidas ----
 guardar_tabla(data.frame(cifra = names(PUB), ceey = unname(PUB), A = unlist(VAR$A$cifras[names(PUB)]),
                          B = unlist(VAR$B$cifras[names(PUB)]), C = unlist(VAR$C$cifras[names(PUB)]),
                          n_A = unlist(VAR$A$n[names(PUB)])), "tf5_cotejo_ceey")

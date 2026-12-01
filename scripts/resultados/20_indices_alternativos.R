@@ -1,7 +1,6 @@
-# =============================================================================
 # 20_indices_alternativos.R — ¿depende el resultado de cómo se agregan los
 #                             cuatro delitos? y ¿de los corresidentes?
-# =============================================================================
+#
 # Propósito
 #   1. El índice estatal promedia cuatro tasas estandarizadas con el mismo
 #      peso. Es una decisión de medición: otra igual de defendible daría otra
@@ -15,17 +14,23 @@
 #      parte es el hogar de origen, lo que mecánicamente sube la persistencia.
 #      Se reestima el diseño municipal (aumento y nivel del INEGI) con y sin
 #      ellos, volviendo a estandarizar la medida dentro de cada submuestra.
+#
+# Correspondencia con el artículo: cuadro 3, renglón 10 (sin corresidentes).
+# Las siete formas del índice son material de consulta.
 # Salida: output/resultados/indices_alternativos.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("20. FORMAS ALTERNATIVAS DEL ÍNDICE Y CORRESIDENTES")
 
+# Datos ----
+# Z: las cuatro tasas estandarizadas del panel entidad-año (script 02).
 panel <- leer_limpio("panel_sesnsp")
 M0 <- leer_limpio("muestra_estatal")
 DEL <- c("homicidio", "extorsion", "secuestro", "robo_carr")
 Z <- as.matrix(panel[, paste0(DEL, "_z")])
 
+# Pesos del componente principal ----
 # Pesos del primer componente principal, con signo positivo y normalizados
 # para sumar 1. Se calculan con 2002-2017, los años en que se registran los
 # cuatro delitos: antes de 2002 el robo en carreteras no tiene registro y entra
@@ -42,6 +47,7 @@ registrar(sprintf("  Primer componente: %.0f%% de la varianza; pesos %s", 100 * 
                   paste(sprintf("%s %.2f", DEL, w_pca), collapse = ", ")))
 comprobar("Los pesos del componente principal suman 1", abs(sum(w_pca) - 1) < 1e-12)
 
+# Las siete formas del índice, calculadas para cada celda entidad-año.
 VERS <- list(
   "Promedio simple de los cuatro delitos (principal)" = panel$indice,
   "Pesos del primer componente principal" = as.vector(Z %*% w_pca),
@@ -51,6 +57,9 @@ VERS <- list(
 ventana <- panel$year >= 2007 & panel$year <= 2017
 I_princ <- tapply(panel$indice[ventana], panel$cve[ventana], mean)
 
+# A. Diseño estatal con siete formas del índice ----
+# Para cada forma: intensidad 2007-2017, dosis, triple diferencia y
+# correlación de su intensidad con la principal.
 titulo("A. DISEÑO ESTATAL CON SIETE FORMAS DEL ÍNDICE")
 EST <- list()
 for (nombre in names(VERS)) {
@@ -70,6 +79,7 @@ for (nombre in names(VERS)) {
 comprobar("La forma principal reproduce la intensidad del diseño estatal",
           max(abs(I_princ[as.character(M0$p19)] - M0$intens)) < 1e-10)
 
+# B. Diseño municipal con y sin corresidentes ----
 titulo("B. DISEÑO MUNICIPAL CON Y SIN CORRESIDENTES")
 exigir_poblacion_municipal()
 Mm <- leer_limpio("muestra_municipal")
@@ -94,6 +104,7 @@ for (z in list(c("v_aum", "aumento"), c("v_niv", "nivel"))) for (incl in c(TRUE,
 }
 diagnostico("Corresidentes con sus padres en la muestra municipal", sprintf("(%.1f%%)", 100 * mean(Mm$corresid == 1)))
 
+# Salidas ----
 guardar_tabla(data.frame(indice = names(EST), t(sapply(EST, function(r) unlist(r[c("b3", "se", "p25", "se_p25", "corr_con_principal", "n")])))),
               "tf2_indices_alternativos")
 R <- list(indices_alternativos = list(pesos_pca = as.list(w_pca), varianza_pc1 = var_pc1, estatal = EST,

@@ -1,6 +1,5 @@
-# =============================================================================
 # 99_resumen_y_validaciones.R — reúne los resultados y las comprobaciones
-# =============================================================================
+#
 # Propósito
 #   1. Juntar los resultados de cada módulo en output/resultados.json, la
 #      fuente de todas las cifras del artículo. Ninguna cifra del texto debe
@@ -13,12 +12,12 @@
 #      diagnósticos estadísticos del método) y decir cuántas piden revisión.
 #   4. Escribir un resumen de los resultados principales en
 #      output/tablas/resumen_resultados.csv.
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("99. RESUMEN Y COMPROBACIONES")
 
-# ------------------------------------------------------------- 1. reunir
+# 1. Reunir ----
 RR <- list()
 for (f in list.files(RUTAS$resultados, pattern = "\\.rds$", full.names = TRUE)) {
   x <- readRDS(f)
@@ -28,7 +27,7 @@ jsonlite::write_json(RR, file.path(RAIZ, "output", "resultados.json"), auto_unbo
                      pretty = TRUE, null = "null", na = "null")
 registrar(sprintf("  Módulos reunidos: %s", paste(names(RR), collapse = ", ")))
 
-# ------------------------------------------- 2. consistencia entre módulos
+# 2. Consistencia entre módulos ----
 titulo("CONSISTENCIA ENTRE MÓDULOS")
 if (!is.null(RR$inegi$medidas) && !is.null(RR$principal)) {
   comprobar("El renglón SESNSP del cuadro de tres definiciones es el modelo estatal principal",
@@ -63,7 +62,7 @@ if (!is.null(RR$movilidad_absoluta) && !is.null(RR$principal)) {
             {e <- sapply(RR$movilidad_absoluta$por_percentil, `[[`, "efecto"); e[2] >= min(e[1], e[5]) && e[2] <= max(e[1], e[5])})
 }
 
-# ------------------------- 2b. cotejo con los resultados publicados
+# 2b. Cotejo con los resultados publicados ----
 # resultados_publicados/ guarda la salida de la corrida completa (con los
 # microdatos de la encuesta). Quien corre el paquete puede ver aquí qué cifras
 # reproduce exactamente: todas, si tiene todas las bases; sólo las de fuentes
@@ -100,7 +99,7 @@ if (file.exists(ref_arch)) {
   if (length(dif)) guardar_tabla(data.frame(cifra = dif, esta_corrida = act[dif], publicada = ref[dif]), "cotejo_diferencias")
 }
 
-# --------------------------------------- 3. juntar todas las comprobaciones
+# 3. Juntar todas las comprobaciones ----
 escribir_log("99_resumen_y_validaciones")       # guarda las comprobaciones de este script
 arch <- list.files(file.path(RUTAS$logs, "comprobaciones"), pattern = "\\.csv$", full.names = TRUE)
 CP <- do.call(rbind, lapply(arch, read.csv))
@@ -112,7 +111,7 @@ registrar(sprintf("\n  Comprobaciones: %d pasan, %d por revisar, %d diagnóstico
                   sum(CP$resultado == "pasa"), nrow(rev), sum(CP$resultado == "informativo")))
 if (nrow(rev)) { registrar("  Por revisar:"); for (i in seq_len(nrow(rev))) registrar("   - ", rev$script[i], ": ", rev$comprobacion[i], " ", rev$detalle[i]) }
 
-# ------------------------------------------------- 4. resumen de resultados
+# 4. Resumen de resultados ----
 fila <- function(etq, x, b = "b3", se = "se") if (!is.null(x)) data.frame(resultado = etq, estimacion = x[[b]], ee = x[[se]]) else NULL
 res <- rbind(
   fila("Estatal: b3 (cambio de la pendiente por d.e. de intensidad)", RR$principal[[1]]),

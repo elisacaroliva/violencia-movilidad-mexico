@@ -1,8 +1,7 @@
-# =============================================================================
 # 10_disenio_estatal.R — diseño estatal: descriptivos, triple diferencia,
 #                        potencia, permutación, estudio de eventos,
 #                        heterogeneidad y efectos sobre niveles
-# =============================================================================
+#
 # Pregunta
 #   ¿La exposición a la violencia del crimen organizado entre los 10 y los 18
 #   años cambió cuánto depende la posición adulta de la del hogar de origen?
@@ -28,11 +27,21 @@
 #   I. Efectos de la dosis sobre niveles (escolaridad, activos, migración).
 #   J. Por qué fallan las comparaciones simples (entre entidades y entre
 #      cohortes).                                 K. Efecto por percentil de origen.
+#
+# Correspondencia con el artículo: B = cuadro 1; C y D = cuadro 6; G = figura
+# 2, panel a; J = sección 4.1; K = figura 3 (serie estatal). Los encabezados
+# que se imprimen en el log usan las letras A a K de este script.
+#
 # Salida: output/resultados/estatal.rds y .json; tablas en output/tablas
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 
+# Datos y escala ----
+# df: todos los encuestados con rangos y dosis; M: muestra analítica (viven en
+# su entidad de los 14 años). K es la d.e. de la intensidad entre entidades:
+# los coeficientes se multiplican por K para leerse como el efecto de una d.e.
+# de intensidad. PEND es la pendiente rango-rango sin controles.
 df <- leer_limpio("emovi_construida")
 M <- leer_limpio("muestra_estatal")
 panel <- leer_limpio("panel_sesnsp")
@@ -42,6 +51,7 @@ K <- escala(M)
 PEND <- pendiente(M$r_ori, M$r_des, M$factor)
 R <- list(semilla = SEMILLA)
 
+# A. Muestra ----
 titulo("A. MUESTRA")
 R$muestra <- list(n_total = nrow(df), n_analitica = nrow(M), entidades = length(unique(M$p19)),
                   nac_min = min(M$nac), nac_max = max(M$nac), pendiente_base = PEND,
@@ -52,12 +62,13 @@ R$muestra <- list(n_total = nrow(df), n_analitica = nrow(M), entidades = length(
 registrar(sprintf("  n = %d (analítica %d), pendiente base %.4f, d.e. intensidad %.4f",
                   nrow(df), nrow(M), PEND, K))
 
-# --------------------------------------------------------------- cuadro 1
+# B. Estadísticas descriptivas ----
 # Medias ponderadas de expuestos (alguna parte de la ventana 10-18 después de
 # 2007) y no expuestos. Si los grupos se parecen en origen e intensidad pero
 # difieren en escolaridad y corresidencia, es porque esas variables cambian con
 # la edad, no por la violencia.
 titulo("B. CUADRO 1 — ESTADÍSTICAS DESCRIPTIVAS (ponderadas)")
+# wstat(): media y desviación estándar ponderadas por el factor de expansión.
 wstat <- function(x, w) {
   x <- suppressWarnings(as.numeric(x)); ok <- !is.na(x); x <- x[ok]; w <- w[ok]
   m <- sum(w * x) / sum(w)
@@ -79,12 +90,16 @@ guardar_tabla(t1, "t1_descriptivas")
 print(t1[, c("variable", "media", "de", "n", "dif")], digits = 3, row.names = FALSE)
 R$descriptivas <- list(n_expuestos = sum(exp_), share_expuestos = mean(exp_))
 
-# --------------------------------------------------------------- cuadro 2
+# C. Resultado principal y robustez ----
 # (1) modelo completo; (2) sin quienes viven con sus padres, cuyo hogar actual
 # es en parte el de origen; (3) con migrantes entre entidades, asignando la
 # dosis por la entidad a los 14 (previa al tratamiento); (4) dosis construida
 # solo con homicidio; (5) errores agrupados por año de nacimiento.
 titulo("C. CUADRO 2 — RESULTADO PRINCIPAL")
+# ddd() estima la triple diferencia (igual que ddd_estatal() en funciones.R).
+# fila() la estima en una muestra y devuelve b3 por d.e. de intensidad, su
+# error estándar, el intervalo de 95 %, el efecto mínimo detectable y ese
+# efecto como proporción de la pendiente base de la muestra.
 ddd <- function(d, extra = NULL, cl = "p19", y = "r_des") {
   X <- cbind(const = 1, r_ori = d$r_ori, dosis = d$dosis, b3 = d$r_ori * d$dosis, bloque_fijos(d), extra)
   mco_agrupado(d[[y]], X, d$factor, d[[cl]])
@@ -102,12 +117,16 @@ t2[[1]] <- fila("(1) Baseline", M)
 B0 <- t2[[1]]$b3; SE0 <- t2[[1]]$se
 t2[[2]] <- fila("(2) Excluding co-residents", M[M$corresid == 0, ])
 t2[[3]] <- fila("(3) Including inter-state migrants", df[df$p19 <= 32, ])
+# Especificación (4): la intensidad se recalcula solo con homicidio doloso y
+# la escala es la d.e. de esa nueva intensidad.
 Mh <- M; Mh$intens <- intens$intens_hom[match(Mh$p19, intens$cve)]; Mh$dosis <- Mh$intens * Mh$frac
 Mh <- Mh[!is.na(Mh$dosis), ]
 t2[[4]] <- fila("(4) Dose from intentional homicide only", Mh, esc = escala(Mh))
 t2[[5]] <- fila("(5) Clustering by birth year instead of state", M, cl = "nac")
 guardar_tabla(filas_a_df(t2), "t2_principal")
-# Comprobaciones econométricas del modelo principal
+# Comprobaciones econométricas del modelo principal: que los coeficientes de
+# interés se identifiquen, que el residuo ponderado tenga media cero y cuánta
+# variación de la dosis queda después de los efectos fijos.
 m_princ <- ddd(M)
 comprobar("Dosis y rango x dosis estimables (no colineales con los efectos fijos)", sin_alias(m_princ, c("dosis", "b3")))
 comprobar("Residuo ponderado con media cero (la constante está en el modelo)",
@@ -134,7 +153,7 @@ for (z in list(c("ed_pad", "Escolaridad de los padres"), c("rural", "Origen rura
 
 R$principal <- t2
 
-# --------------------------------------------------------------- cuadro 3
+# D. Camino de especificación ----
 # Qué absorbe cada bloque de controles. Sin la interacción año de nacimiento x
 # rango, b3 recoge la tendencia generacional de la persistencia, que es
 # anterior al repunte, y la atribuye a la violencia.
@@ -156,12 +175,20 @@ R$capas <- list(capa("(1) No controls", NULL),
 comprobar("La última capa del camino de especificación es el modelo principal", abs(R$capas[[4]]$b3 - t2[[1]]$b3) < 1e-10)
 guardar_tabla(filas_a_df(R$capas), "t3_capas")
 
+# E. Potencia ----
+# Efecto mínimo detectable (EMD) con 5 % de significancia y 80 % de potencia:
+# 2.8 errores estándar. Se reporta por unidad de dosis y por d.e. de
+# intensidad, y como porcentaje de la pendiente base.
 titulo("E. POTENCIA")
 R$potencia <- list(se_unidad = SE0 / K, emd_unidad = 2.8 * SE0 / K, emd_unidad_pct = 2.8 * SE0 / K / PEND,
                    se_de = SE0, emd_de = 2.8 * SE0, emd_de_pct = 2.8 * SE0 / PEND)
 registrar(sprintf("  EMD = %.4f = %.1f%% de la pendiente base", 2.8 * SE0, 100 * 2.8 * SE0 / PEND))
 
-# ---------------------------------------------------------- permutación
+# F. Inferencia por permutación ----
+# Con 31 entidades los errores agrupados pueden subestimar la incertidumbre.
+# La prueba reasigna al azar la intensidad entre entidades (ver
+# permutar_intensidad() en funciones.R) y compara el b3 observado con la
+# distribución de b3 bajo esas reasignaciones.
 titulo("F. INFERENCIA POR PERMUTACIÓN (reasignación de la intensidad entre entidades)")
 pm <- permutar_intensidad(M)
 R$permutacion <- list(b3 = unname(pm$real[1]) * K, p = pm$p, nulo_bajo = unname(pm$q[1]) * K,
@@ -175,7 +202,10 @@ diagnostico("Distribución de b3 bajo reasignaciones al azar de la intensidad",
             sprintf("(media %+.4f, d.e. %.4f; la d.e. es comparable al error agrupado %.4f)",
                     mean(pm$nulo[, 1]) * K, sd(pm$nulo[, 1]) * K, t2[[1]]$se))
 
-# ---------------------------------------------------- estudio de eventos
+# G. Estudio de eventos ----
+# Coeficiente de rango x intensidad por grupo de año de nacimiento, con los
+# nacidos en 1979-82 como referencia. Los grupos sin exposición sirven para
+# probar tendencias previas.
 titulo("G. ESTUDIO DE EVENTOS (referencia: nacidos 1979-82)")
 R$evento_estatal <- estudio_eventos(M, escala_k = K)
 print(filas_a_df(R$evento_estatal$coef), digits = 3, row.names = FALSE)
@@ -186,7 +216,7 @@ comprobar("Hay al menos dos grupos previos al repunte para probar tendencias pre
 comprobar("El grupo de referencia del estudio de eventos no tiene dosis", all(M$dosis[grupo_nac(M$nac) == "g3"] == 0))
 guardar_tabla(filas_a_df(R$evento_estatal$coef), "t4_evento_estatal")
 
-# ------------------------------------------------------- heterogeneidad
+# H. Heterogeneidad ----
 # El modelo completo en submuestras y con el rango de escolaridad como
 # destino. Con 31 entidades, un t aislado mayor que 2 en un subgrupo no es
 # evidencia por sí solo.
@@ -200,7 +230,7 @@ R$heterogeneidad <- lapply(het, function(h) tryCatch(fila(h[[1]], h[[2]]), error
 R$heterogeneidad[[length(R$heterogeneidad) + 1]] <- fila("Outcome: schooling rank", M[!is.na(M$r_des_ed), ], y = "r_des_ed")
 guardar_tabla(filas_a_df(Filter(Negate(is.null), R$heterogeneidad)), "t5_heterogeneidad")
 
-# ---------------------------------------------------------- primera etapa
+# I. Efectos sobre niveles (primera etapa) ----
 # ¿Movió la dosis el NIVEL de algo? Años de escolaridad, índice de activos de
 # destino y migración entre entidades, con efectos fijos de entidad y de año
 # de nacimiento. La cota superior del intervalo dice cuánto daño en niveles es
@@ -218,7 +248,13 @@ R$primera_etapa <- lapply(list(c("Years of schooling", "ed_yo"), c("Destination 
 })
 guardar_tabla(filas_a_df(R$primera_etapa), "t6_primera_etapa")
 
-# ------------------------------- J. por qué fallan las comparaciones simples
+# J. Por qué fallan las comparaciones simples ----
+# (1) Entre entidades: correlación entre la pendiente de cada entidad (con al
+# menos 100 encuestados) y su intensidad, con intervalo por la transformación
+# de Fisher. (2) Entre cohortes: pendiente por banda de año de nacimiento.
+# Ninguna de las dos separa la violencia de otras diferencias permanentes
+# entre entidades o de la tendencia generacional; por eso el diseño usa la
+# triple diferencia.
 titulo("J. COMPARACIONES SIMPLES: ENTRE ENTIDADES Y ENTRE COHORTES")
 ce <- do.call(rbind, lapply(split(M, M$p19), function(s) {
   if (nrow(s) < 100) return(NULL)
@@ -236,7 +272,9 @@ R$pendiente_por_cohorte <- lapply(bandas, function(b) {
 })
 print(filas_a_df(R$pendiente_por_cohorte), digits = 3, row.names = FALSE)
 
-# ------------------------------------ K. efecto por percentil de origen
+# K. Efecto por percentil de origen ----
+# Efecto de la dosis sobre el rango esperado de quien nace en el percentil p,
+# b2 + p b3, en puntos de rango (0-100) por d.e. de intensidad.
 titulo("K. EFECTO SOBRE EL RANGO ESPERADO POR PERCENTIL DE ORIGEN")
 m0 <- ddd(M)
 R$movilidad_absoluta <- list(por_percentil = lapply(c(0.10, 0.25, 0.50, 0.75, 0.90), function(p) {
@@ -245,6 +283,8 @@ R$movilidad_absoluta <- list(por_percentil = lapply(c(0.10, 0.25, 0.50, 0.75, 0.
   list(percentil = p, efecto = b, se = se, t = b / se, ic_bajo = b - 1.96 * se, ic_alto = b + 1.96 * se, emd = 2.8 * se)
 }))
 print(filas_a_df(R$movilidad_absoluta$por_percentil), digits = 3, row.names = FALSE)
+# Variante con la ventana de 14 a 17 años, que se usa para la comparación con
+# el referente de EE. UU. (Sharkey y Torrats-Espinosa, 2017).
 M2 <- M; M2$frac <- fraccion_ventana(M2$nac, 14, 17); M2$dosis <- M2$intens * M2$frac
 m2 <- ddd(M2); cl2 <- comb_lineal(m2, c(dosis = 1, b3 = 0.25)); K2 <- escala(M2)
 # Referencia externa: Sharkey y Torrats-Espinosa (2017) estiman, con variables

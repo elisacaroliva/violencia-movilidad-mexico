@@ -1,11 +1,11 @@
-# =============================================================================
-# 24_revision_comentarios.R — pruebas adicionales pedidas en la revisión del
-#                             diseño municipal (comentarios de M. Méndez)
-# =============================================================================
+# 24_revision_comentarios.R — pruebas adicionales de identificación del
+#                             diseño municipal
+#
 # Propósito
-#   Responder con datos, y no sólo con texto, a las dudas sobre la
-#   identificación del diseño principal (aumento de homicidios del INEGI,
-#   municipios comparados dentro de su entidad). Cada bloque es una prueba:
+#   Poner a prueba los supuestos de identificación del diseño principal
+#   (aumento de homicidios del INEGI, municipios comparados dentro de su
+#   entidad). Parte de la misma especificación que el script 14 y cambia una
+#   cosa a la vez. Cada bloque es una prueba:
 #
 #   A. Diferencias permanentes entre municipios
 #      A1. Se agregan la medida municipal sola (V) y su interacción con el
@@ -21,7 +21,8 @@
 #   B. Inferencia con correlación espacial
 #      B1. Errores de Conley (1999) con núcleo de Bartlett y distancias de
 #          corte de 50, 100 y 200 km entre centroides municipales.
-#      B2. Errores agrupados por entidad (ya en el script 14; se repiten).
+#      B2. Errores agrupados por entidad (el script 14 también los calcula;
+#          aquí se reportan junto con los de Conley).
 #   C. Construcción de la exposición
 #      C1. Exposición anual por cohorte: el promedio, dentro de la ventana de
 #          los 10 a los 18 años de cada persona, del aumento anual de la tasa
@@ -37,21 +38,26 @@
 #      D2. Heterogeneidad por sexo (modelo completamente interactuado).
 #   E. Equilibrio municipal previo al repunte (un renglón por característica,
 #      a nivel municipio, con efectos fijos de entidad).
+#
+# Correspondencia con el artículo: cuadro 3 (renglones 2 a 5, 7, 8, 11 y 13),
+# cuadro A2 y las cifras de las secciones 4.3 (A3) y 4.5 (C3).
 # Salida: output/resultados/revision_comentarios.rds y .json (clave
-#         'revision_comentarios' de output/resultados.json). Alimenta el
-#         cuadro 3 (renglones 2 a 5, 7, 8, 11 y 13), el cuadro A2 y las cifras
-#         de las secciones 4.3 y 4.5 del artículo. Tablas:
-#         output/tablas/cuadro3_revision_comentarios.csv y cuadroA2_equilibrio_municipal.csv.
+#         'revision_comentarios' de output/resultados.json). Tablas:
+#         output/tablas/cuadro3_revision_comentarios.csv y
+#         output/tablas/cuadroA2_equilibrio_municipal.csv.
 # Requiere: la muestra municipal de 05 (necesita la ESRU-EMOVI 2023), las
 #           defunciones de 04, la población municipal de 01 y el mapa de
 #           data/raw/geo. No depende de los resultados de otros scripts; si ya
 #           corrió el 14, comprueba que la especificación base lo reproduce.
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("24. PRUEBAS ADICIONALES DEL DISEÑO MUNICIPAL (REVISIÓN)")
 exigir_poblacion_municipal()
 
+# Datos y medida principal ----
+# aum_crudo: log(1 + tasa 2007-2017) - log(1 + tasa 1990-2006), sin
+# estandarizar; D_aum: la misma medida dentro de la entidad (script 14).
 M <- leer_limpio("muestra_municipal")
 inegi <- leer_limpio("inegi_municipal")
 tdum <- dummies(M$tam, "t_"); for (cc in colnames(tdum)) M[[cc]] <- tdum[, cc]; TAMS <- colnames(tdum)
@@ -79,6 +85,9 @@ limpio <- function(r) { r$modelo <- NULL; r }
 reng <- function(etq, r) registrar(sprintf("  %-55s b3 %+.4f (%.4f) IC [%+.3f, %+.3f] | p25 %+5.2f (%.2f) | n %d",
                                          etq, r$b3, r$se, r$ic[1], r$ic[2], r$p25, r$se_p25, r$n))
 
+# Especificación base ----
+# Debe reproducir el diseño principal del script 14; si su salida existe, se
+# compara contra ella.
 base <- estimar(M, M$D_aum * M$frac, bloque_fijos(M, tams = TAMS))
 reng("Base (script 14)", base)
 ref14 <- file.path(RUTAS$resultados, "municipal_inegi.rds")
@@ -90,11 +99,14 @@ if (file.exists(ref14)) {
 }
 R$base <- limpio(base)
 
-# ------------------------------------------------- A. diferencias permanentes
+# A. Diferencias permanentes ----
 titulo("A. DIFERENCIAS PERMANENTES ENTRE MUNICIPIOS")
 A1 <- estimar(M, M$D_aum * M$frac, cbind(bloque_fijos(M, tams = TAMS), V = M$D_aum, Vr = M$D_aum * M$r_ori))
 reng("A1. + V y V x rango de origen", A1); R$A1_V_Vr <- limpio(A1)
 
+# A2: los efectos fijos de entidad (y entidad x rango) se sustituyen por los
+# de municipio (y municipio x rango); se conservan los de año de nacimiento
+# (y año x rango) y los de tamaño de localidad.
 Fm <- dummies(M$mun, "m_"); Fmr <- Fm * M$r_ori; colnames(Fmr) <- paste0("mr_", colnames(Fm))
 C <- dummies(as.integer(M$nac), "c_"); Cr <- C * M$r_ori; colnames(Cr) <- paste0("rc_", colnames(C))
 Tm <- do.call(cbind, lapply(TAMS, function(cc) cbind(M[[cc]], M[[cc]] * M$r_ori)))
@@ -112,7 +124,12 @@ R$A3_pendiente_previa <- list(coef = m$coef[["Vr"]] * K, se = m$se[["Vr"]] * K,
 registrar(sprintf("  A3. Cohortes no expuestas: V x rango %+.4f (%.4f), p = %.3f, n = %d",
                   R$A3_pendiente_previa$coef, R$A3_pendiente_previa$se, R$A3_pendiente_previa$p, nrow(P0)))
 
-# ------------------------------------------------------- B. errores de Conley
+# B. Errores de Conley ----
+# Matriz de varianzas tipo sándwich en la que los productos de las
+# contribuciones de dos municipios se ponderan con el núcleo de Bartlett,
+# 1 - distancia / corte (cero más allá del corte). Las contribuciones son las
+# sumas por municipio de X' w e del modelo base. Distancias entre puntos
+# interiores de cada municipio, en kilómetros (proyección EPSG 6372).
 titulo("B. ERRORES CON CORRELACIÓN ESPACIAL")
 if (requireNamespace("sf", quietly = TRUE) && file.exists(ARCHIVOS$geo_zip)) {
   G <- sf::st_read(paste0("/vsizip/", ARCHIVOS$geo_zip, "/mexico.json"), quiet = TRUE)
@@ -140,8 +157,9 @@ if (requireNamespace("sf", quietly = TRUE) && file.exists(ARCHIVOS$geo_zip)) {
 B2 <- estimar(M, M$D_aum * M$frac, bloque_fijos(M, tams = TAMS), cl = M$p19)
 reng("B2. Agrupado por entidad", B2); R$B2_entidad <- limpio(B2)
 
-# ---------------------------------------------- C. construcción de la exposición
+# C. Construcción de la exposición ----
 titulo("C. CONSTRUCCIÓN DE LA EXPOSICIÓN")
+# C1: tasa anual de homicidio de cada municipio, en log(1 + tasa).
 defun <- leer_limpio("defunciones_homicidio")$municipio_ocurrencia
 pob <- leer_limpio("pob_municipal_anual")
 pa <- merge(pob, defun, by = c("cvemun", "anio"), all.x = TRUE)
@@ -165,10 +183,15 @@ C1 <- estimar(M, M$dos_anual, bloque_fijos(M, tams = TAMS))
 reng("C1. Exposición anual por cohorte y municipio", C1); R$C1_anual <- limpio(C1)
 R$C1_anual$cor_con_principal <- cor(M$dos_anual, M$D_aum * M$frac)
 
+# C2: ventana de 14 a 18 años en lugar de 10 a 18.
 M$frac14 <- fraccion_ventana(M$nac, 14, 18)
 C2 <- estimar(M, M$D_aum * M$frac14, bloque_fijos(M, tams = TAMS))
 reng("C2. Ventana de 14 a 18 años", C2); R$C2_ventana_14_18 <- limpio(C2)
 
+# C3: el rango de origen sobre la exposición entre los 10 y los 13 años, con
+# efectos fijos de entidad, año de nacimiento y tamaño de localidad. Si la
+# violencia de esas edades hubiera cambiado el hogar a los 14, el
+# coeficiente sería distinto de cero.
 M$frac1013 <- fraccion_ventana(M$nac, 10, 13)
 X <- cbind(const = 1, dosis = M$D_aum * M$frac1013, dummies(as.integer(M$p19), "e_"),
            dummies(as.integer(M$nac), "c_"), as.matrix(M[, TAMS]))
@@ -178,8 +201,10 @@ R$C3_origen <- list(coef = m$coef[["dosis"]] * K * 100, se = m$se[["dosis"]] * K
 registrar(sprintf("  C3. Rango de origen sobre la exposición entre los 10 y 13 años: %+.2f (%.2f) puntos, p = %.3f",
                   R$C3_origen$coef, R$C3_origen$se, R$C3_origen$p))
 
-# ---------------------------------------------------------------- D. muestra
+# D. Muestra ----
 titulo("D. MUESTRA")
+# D1: todos los encuestados con municipio a los 14 años válido, vivan hoy o
+# no en su entidad de origen. La medida se reconstruye en esa muestra.
 E <- leer_limpio("emovi_construida")
 E$mun <- suppressWarnings(as.numeric(E$p20_COD))
 E <- E[E$p19 <= 32 & !is.na(E$mun) & E$mun >= 1001 & E$mun <= 32999, ]
@@ -192,6 +217,9 @@ reng("D1. Con migrantes entre entidades", D1); R$D1_migrantes <- limpio(D1)
 R$D1_migrantes$share_migrantes <- sum(E$factor * E$migro) / sum(E$factor)
 registrar(sprintf("      migrantes entre entidades en esta muestra: %.1f%%", 100 * R$D1_migrantes$share_migrantes))
 
+# D2: todas las columnas del modelo interactuadas con la indicadora de mujer.
+# Los coeficientes de los hombres son los del bloque base; los de las mujeres,
+# la suma de ambos bloques; la diferencia, el bloque interactuado.
 Xb <- cbind(const = 1, r_ori = M$r_ori, trat = M$D_aum * M$frac, b3 = M$r_ori * M$D_aum * M$frac,
             bloque_fijos(M, tams = TAMS))
 Xm <- Xb * M$mujer; colnames(Xm) <- paste0("f_", colnames(Xb))
@@ -206,7 +234,11 @@ with(R$D2_sexo, registrar(sprintf("  D2. Hombres b3 %+.4f (%.4f), p25 %+.2f (%.2
      hombres$b3, hombres$se, hombres$p25, hombres$se_p25, mujeres$b3, mujeres$se, mujeres$p25, mujeres$se_p25,
      dif_b3$p, F_conjunta$p)))
 
-# ------------------------------------------------- E. equilibrio municipal
+# E. Equilibrio municipal ----
+# Una observación por municipio. Cada característica previa al repunte se
+# regresa sobre la medida principal (en d.e.) con efectos fijos de entidad.
+# Las que vienen de la encuesta se calculan con las cohortes no expuestas y
+# se ponderan por su número de encuestados; las de población no se ponderan.
 titulo("E. EQUILIBRIO DE CARACTERÍSTICAS MUNICIPALES PREVIAS")
 P0 <- M[M$frac == 0, ]
 wm <- function(v, w, g) tapply(v * w, g, sum, na.rm = TRUE) / tapply(w * !is.na(v), g, sum)
@@ -233,7 +265,8 @@ for (v in names(etq)) {
                     R$E_equilibrio[[v]]$p, mean(d[[v]]), nrow(d)))
 }
 
-# Tablas en CSV: renglones del cuadro 3 que salen de este script y cuadro A2
+# Salidas ----
+# Tablas en CSV: renglones del cuadro 3 que salen de este script y cuadro A2.
 ETQ <- c(base = "Especificación principal (cuadro 2, renglón 3)", B2_entidad = "Errores agrupados por entidad",
          A1_V_Vr = "+ medida municipal y medida x rango de origen",
          A2_ef_municipio = "Efectos fijos de municipio y de municipio x rango",

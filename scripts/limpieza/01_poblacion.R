@@ -1,6 +1,5 @@
-# =============================================================================
 # 01_poblacion.R — denominadores de población (CONAPO)
-# =============================================================================
+#
 # Propósito
 #   Toda tasa del proyecto (delitos y homicidios por cada 100 000 habitantes)
 #   necesita la población a mitad de año. Se usa CONAPO porque concilia los
@@ -28,14 +27,15 @@
 #   pob_estatal.rds             entidad x año
 #   pob_municipal_anual.rds     municipio x año, 1990-2040
 #   pob_municipal_2011_2017.rds promedio 2011-2017, denominador del SESNSP municipal
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("01. POBLACIÓN A MITAD DE AÑO (CONAPO)")
 
-# --------------------------------------------- lectura del archivo municipal
-# Acepta Excel o CSV. Identifica las columnas por nombre: clave de municipio,
-# año y población a mitad de año 
+# Lectura del archivo municipal ----
+# Acepta Excel o CSV. Identifica las columnas por nombre (clave de municipio,
+# año y población a mitad de año) para no depender del orden de las columnas
+# ni de pequeños cambios en los encabezados entre versiones de CONAPO.
 leer_tabla <- function(f) {
   if (grepl("\\.xlsx?$", f, ignore.case = TRUE)) {
     if (!requireNamespace("readxl", quietly = TRUE)) stop("Instala el paquete 'readxl' para leer ", basename(f))
@@ -53,6 +53,9 @@ leer_conapo_municipal <- function(f) {
   if (is.na(c_clave) || is.na(c_anio)) return(NULL)
   out <- data.frame(cvemun = suppressWarnings(as.integer(x[[c_clave]])),
                     anio = suppressWarnings(as.integer(x[[c_anio]])))
+  # Archivo de indicadores: ya trae la población municipal y la de su entidad
+  # en un renglón por municipio y año. Otros formatos traen la población
+  # desagregada (por sexo o edad) y se suman por municipio y año.
   if ("POB_MIT_MUN" %in% nm) {
     out$pob <- as.numeric(x[[which(nm == "POB_MIT_MUN")[1]]])
     if ("POB_MIT_ENT" %in% nm) out$pob_ent <- as.numeric(x[[which(nm == "POB_MIT_ENT")[1]]])
@@ -63,11 +66,14 @@ leer_conapo_municipal <- function(f) {
     out$pob <- as.numeric(x[[c_pob]])
     out <- aggregate(pob ~ cvemun + anio, data = out, FUN = sum)
   }
+  # Claves municipales válidas: entidad x 1000 + municipio (1001 a 32999).
   out[!is.na(out$cvemun) & out$cvemun >= 1001 & out$cvemun <= 32999 & !is.na(out$anio), ]
 }
 arch <- list.files(RUTAS$conapo_mun, pattern = "\\.(csv|xlsx?)$", full.names = TRUE, recursive = TRUE, ignore.case = TRUE)
 arch <- arch[!grepl("descriptor|^~", basename(arch), ignore.case = TRUE)]
 arch <- arch[order(!grepl("indicador", basename(arch), ignore.case = TRUE))]   # primero el de indicadores
+# Se usa el primer archivo que se pueda leer y que empiece a más tardar en el
+# primer año del periodo previo al repunte (1990).
 pob_mun <- NULL
 for (f in arch) {
   pob_mun <- tryCatch(leer_conapo_municipal(f), error = function(e) { registrar("  No se pudo leer ", basename(f), ": ", conditionMessage(e)); NULL })
@@ -77,7 +83,10 @@ for (f in arch) {
   pob_mun <- NULL
 }
 
-# ---------------------------------------------------------------- estatal
+# Población estatal ----
+# Dentro de 1990-2040 se usa la población de la entidad que viene en el
+# archivo municipal (POB_MIT_ENT); fuera de ese periodo, la conciliación
+# estatal. Así el denominador estatal y el municipal salen de la misma fuente.
 p <- data.table::fread(ARCHIVOS$conapo_est, encoding = "UTF-8", showProgress = FALSE)
 p <- p[CVE_GEO >= 1 & CVE_GEO <= 32]
 pob_conc <- as.data.frame(p[, .(pob = sum(as.numeric(POBLACION))), by = .(cve = as.integer(CVE_GEO), anio = as.integer(ANIO))])
@@ -92,6 +101,7 @@ if (!is.null(pob_mun) && "pob_ent" %in% names(pob_mun)) {
 pob_est <- pob_est[order(pob_est$cve, pob_est$anio), ]
 saveRDS(pob_est, file.path(RUTAS$clean, "pob_estatal.rds"))
 
+# Comprobaciones de la serie estatal
 comprobar("Una sola población por entidad y año", !any(duplicated(pob_est[, c("cve", "anio")])))
 comprobar("Población estatal positiva en 1997-2017", all(pob_est$pob[pob_est$anio %in% 1997:2017] > 0))
 comprobar("Las 32 entidades tienen población en cada año 1990-2017",
@@ -102,7 +112,9 @@ m <- m[m$anio %in% 1990:2017, ]
 diagnostico("Diferencia entre las dos series estatales de CONAPO, 1990-2017",
             sprintf("(máxima %.2f%%, mediana %.2f%%)", 100 * max(abs(m$pob / m$pob_conc - 1)), 100 * median(abs(m$pob / m$pob_conc - 1))))
 
-# --------------------------------------------------------------- municipal
+# Población municipal ----
+# Además del panel anual se guarda el promedio 2011-2017, que es el
+# denominador de las tasas municipales del SESNSP (script 05).
 if (is.null(pob_mun)) {
   registrar("  AVISO: no se encontró la población municipal de CONAPO 1990-2040 en data/raw/conapo_municipal.")
   registrar("  Los módulos municipales no podrán correr. Ver INSTRUCCIONES_DATOS.md.")

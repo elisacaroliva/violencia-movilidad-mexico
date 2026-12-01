@@ -1,8 +1,7 @@
-# =============================================================================
 # 18_refechado_quiebres.R — ¿y si la violencia no empezó en 2007 en todas las
 #                           entidades? Dosis con el año de quiebre de cada
 #                           régimen o de cada entidad
-# =============================================================================
+#
 # Propósito
 #   La dosis del diseño estatal supone un calendario común: la exposición
 #   empieza en 2007 en todas las entidades. Pero la guerra contra el
@@ -24,19 +23,24 @@
 #   3. Estudio de eventos con el calendario por conglomerado: las cohortes que
 #      no tuvieron exposición con ese calendario sirven para probar tendencias
 #      previas.
+#
+# Correspondencia con el artículo: sección 5.6.
 # Salida: output/resultados/redatado.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("18. DOSIS REFECHADA CON EL AÑO DE QUIEBRE")
 
+# Datos ----
 panel <- leer_limpio("panel_sesnsp")
 cg <- readRDS(file.path(RUTAS$clean, "conglomerados.rds"))$ward     # del script 12
 W <- tapply(panel$indice, list(panel$cve, panel$year), mean)
 anios <- as.integer(colnames(W))
 Fm <- t(apply(W, 1, function(x) (x - mean(x)) / sd(x)))           # forma de cada trayectoria
 
-# Año de quiebre: el que minimiza la suma de cuadrados de un cambio de nivel.
+# quiebre(): para cada año candidato tau ajusta un cambio de nivel,
+# y_t = a + d 1(t >= tau), y elige el tau con menor suma de cuadrados de los
+# residuos (SSR). Devuelve tau, el salto d y la SSR de cada candidato.
 quiebre <- function(y, lo = 2001, hi = 2015) {
   perfil <- sapply(lo:hi, function(tau) {
     d <- as.numeric(anios >= tau); sum(lm.fit(cbind(1, d), y)$residuals^2)
@@ -47,6 +51,9 @@ quiebre <- function(y, lo = 2001, hi = 2015) {
   list(tau = tau, delta = delta, perfil = perfil)
 }
 
+# A. Quiebre de cada conglomerado ----
+# Se reporta también el segundo mejor año y cuánto empeora la SSR, como
+# medida de qué tan bien definido está el quiebre.
 titulo("A. QUIEBRE DE CADA CONGLOMERADO")
 tau_cg <- list(); info_cg <- list()
 for (g in sort(unique(cg))) {
@@ -62,6 +69,7 @@ for (g in sort(unique(cg))) {
                     g, length(ent), q$tau, info_cg[[as.character(g)]]$segundo, info_cg[[as.character(g)]]$brecha_ssr, q$delta))
 }
 
+# B. Quiebre de cada entidad ----
 titulo("B. QUIEBRE DE CADA ENTIDAD")
 te <- do.call(rbind, lapply(rownames(Fm), function(e) {
   q <- quiebre(Fm[e, ])
@@ -79,6 +87,11 @@ diagnostico("Entidades cuyo índice sube en su año de quiebre", sprintf("(%d de
 EST <- list(); ev <- list(coef = list(), grupos_previos = character(0), F = NA, p = NA)
 if (HAY_EMOVI) {
 M <- leer_limpio("muestra_estatal")
+
+# C. Triple diferencia con cada calendario ----
+# CAL guarda, para cada calendario, el año de inicio de cada entidad.
+# version() rehace la intensidad, la fracción de la ventana y la dosis de la
+# muestra con ese calendario.
 titulo("C. TRIPLE DIFERENCIA CON CADA CALENDARIO")
 # Intensidad: índice medio (sin estandarizar) de tau a 2017 en cada entidad.
 intensidad <- function(taus) sapply(rownames(W), function(e) mean(W[e, anios >= taus[[e]] & anios <= 2017]))
@@ -109,12 +122,15 @@ for (clave in names(CAL)) {
 comprobar("Con el calendario común se reproduce la dosis original (intensidad 2007-2017 x fracción después de 2007)",
           max(abs(version("comun")$dosis - M$dosis)) < 1e-10)
 
+# D. Estudio de eventos con el calendario por conglomerado ----
 titulo("D. ESTUDIO DE EVENTOS CON EL CALENDARIO POR CONGLOMERADO")
 d <- version("cg")
 ev <- estudio_eventos(d, intens_col = "intens", cl = "p19", escala_k = escala_intensidad(d))
 for (e in ev$coef) registrar(sprintf("  %-8s %+.4f (%.4f)%s", e$grupo, e$b, e$se, if (isTRUE(e$ref)) "  referencia" else if (e$previo) "  sin exposición" else ""))
 registrar(sprintf("  Tendencias previas (%s): F = %.2f, p = %.3f", paste(ev$grupos_previos, collapse = ", "), ev$F, ev$p))
 }
+
+# Salidas ----
 guardar_tabla(te, "quiebres_entidad")
 if (length(EST)) guardar_tabla(filas_a_df(EST), "tf1_dosis_refechada")
 R <- list(redatado = list(quiebre_por_conglomerado = info_cg, quiebre_por_entidad = te, estimaciones = EST,

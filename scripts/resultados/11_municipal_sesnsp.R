@@ -1,7 +1,6 @@
-# =============================================================================
 # 11_municipal_sesnsp.R — diseño municipal con el SESNSP 2011-2017: conteos
 #                         contra tasas
-# =============================================================================
+#
 # Propósito
 #   Medir la violencia municipal por conteos de homicidio confunde violencia
 #   con tamaño de ciudad: los municipios con más homicidios son los más
@@ -13,13 +12,19 @@
 #     (4) tasa, con errores agrupados por entidad en lugar de municipio
 #   y el estudio de eventos municipal con y sin controles de tamaño.
 #   Errores agrupados por municipio de origen salvo en (4).
+#   Es material de consulta: la versión final del artículo usa el diseño
+#   municipal con homicidios del INEGI (script 14).
 # Salida: output/resultados/municipal.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("11. DISEÑO MUNICIPAL CON EL SESNSP 2011-2017")
 exigir_poblacion_municipal()
 
+# Datos y medidas ----
+# Indicadoras de tamaño de localidad a los 14 años (TAMS), que se usan como
+# control en interacción con el rango. Medida por conteos: log(1 + homicidios
+# 2011-2017), estandarizada y como desviación de la media de la entidad (Dc).
 Mm <- leer_limpio("muestra_municipal")
 tdum <- dummies(Mm$tam, "t_")
 for (cc in colnames(tdum)) Mm[[cc]] <- tdum[, cc]
@@ -29,12 +34,19 @@ Mm$Im_conteo <- zscore(Mm$Im_conteo)
 Mm$Dc <- Mm$Im_conteo - ave(Mm$Im_conteo, Mm$p19)
 Mm$dosis_c <- Mm$Dc * Mm$frac
 
+# Correlación de cada medida con el origen rural, en niveles y dentro de la
+# entidad: si el conteo se correlaciona con lo urbano mucho más que la tasa,
+# el conteo mide tamaño de ciudad además de violencia.
 R <- list()
 corr_c_niv <- cor(Mm$Im_conteo, Mm$rural); corr_r_niv <- cor(Mm$Im, Mm$rural)
 corr_c <- cor(Mm$Dc, Mm$rural); corr_r <- cor(Mm$Dm, Mm$rural)
 registrar(sprintf("  Correlación con ruralidad, niveles: conteo %+.3f  tasa %+.3f", corr_c_niv, corr_r_niv))
 registrar(sprintf("  Correlación con ruralidad, intraestatal: conteo %+.3f  tasa %+.3f", corr_c, corr_r))
 
+# Especificaciones (1) a (4) ----
+# estimar_mun(): triple diferencia con la dosis 'termino'. La escala es la
+# d.e. de la medida intraestatal que corresponde a la dosis (Dm para la tasa,
+# Dc para el conteo), salvo que se indique otra en 'esc'.
 estimar_mun <- function(d, termino, controles = NULL, cl = "mun", etiq = "", esc = NULL) {
   trat <- d[[termino]]
   X <- cbind(const = 1, r_ori = d$r_ori, trat = trat, b3 = d$r_ori * trat, bloque_fijos(d, tams = controles))
@@ -56,6 +68,7 @@ a <- estimar_mun(Mm, "dosis_m", cl = "p19", etiq = "(4) Rate, standard errors cl
 t7[[4]] <- list(nombre = "(4) Rate, clustered by state", b3 = a$b, se = a$se, t = a$b / a$se, n = nrow(Mm))
 guardar_tabla(filas_a_df(t7), "t7_municipal")
 
+# Perfil por percentil de origen ----
 # Perfil por percentil de origen con la especificación (3): efecto de la
 # dosis sobre el rango esperado de quien nace en el percentil p, b2 + p b3,
 # en puntos de rango por d.e. de la medida intraestatal. Es el renglón
@@ -74,10 +87,12 @@ p25m <- perfil[[2]]
 registrar(sprintf("  El intervalo en p25 %s el %.2f de Sharkey y Torrats-Espinosa", 
                   if (p25m$ic_bajo < SHARKEY && SHARKEY < p25m$ic_alto) "contiene" else "excluye", SHARKEY))
 
+# Estudio de eventos municipal, sin y con controles de tamaño de localidad.
 ev_sin <- estudio_eventos(Mm, intens_col = "Dm", cl = "mun", escala_k = sd(Mm$Dm))
 ev_con <- estudio_eventos(Mm, intens_col = "Dm", cl = "mun", tams = TAMS, escala_k = sd(Mm$Dm))
 registrar(sprintf("  Tendencias previas municipales: sin tamaño p = %.3f; con tamaño p = %.3f", ev_sin$p, ev_con$p))
 
+# Resultados y comprobaciones ----
 R$municipal <- list(n = nrow(Mm), municipios = length(unique(Mm$mun)),
                     corr_conteo_rural = corr_c, corr_tasa_rural = corr_r,
                     corr_conteo_rural_nivel = corr_c_niv, corr_tasa_rural_nivel = corr_r_niv,

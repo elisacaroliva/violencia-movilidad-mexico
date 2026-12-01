@@ -1,46 +1,67 @@
-# =============================================================================
-# 23_figuras.R — figuras del artículo (1 a 6) y del anexo G
-# =============================================================================
-# Qué dibuja (cada figura lee lo que ya calcularon los scripts anteriores; aquí
-# no se estima nada nuevo). La numeración sigue el orden de aparición en el
-# artículo.
-#   Figura 1  Delitos registrados por 100 000 habitantes, 1997-2017 (SESNSP):
-#             (a) homicidio doloso; (b) extorsión, secuestro y robo en
-#             carreteras con violencia. Sombreado: 2007-2012.
-#   Figura 2  Los dos componentes de la dosis estatal: (a) fracción de la
-#             ventana 10-18 posterior a 2007 por año de nacimiento; (b) índice
-#             medio de violencia 2007-2017 por entidad (rayadas: entidades sin
-#             observaciones en la muestra).
-#   Figura 3  Estudio de eventos: (a) diseño estatal; (b) diseño municipal con
-#             el aumento de homicidios del INEGI. Círculos abiertos: grupos cuya
-#             ventana formativa terminó antes del repunte; cuadrados: grupos
-#             alcanzados por él. Intervalos de 95%.
-#   Figura 4  Efecto sobre el rango esperado de destino por percentil de
-#             origen (p10 a p90), con intervalos de 95%: diseño municipal con
-#             el aumento (principal) y con el nivel de homicidios, y diseño
-#             estatal. Asterisco: el referente de EE. UU. en p25 (-1.57).
-#   Figura 5  Conglomerados de trayectorias: (a) dendrograma de Ward;
-#             (b) silueta media por número de conglomerados; (c) trayectoria
-#             media de cada conglomerado con bandas de más/menos una d.e.
-#   Figura 6  LISA bivariado: movilidad del municipio contra (a) la tasa de
-#             homicidio y (b) el aumento de homicidios de sus vecinos.
-#   Anexo G   G1 LISA de la violencia; G2 índice de cuatro delitos; G3 cada
-#             delito; G4 movilidad; G5 riqueza de origen y de destino;
-#             G6 riqueza de origen contra la violencia de los vecinos.
+# 23_figuras.R — figuras del artículo y figuras de consulta
 #
-# Formato: 174 mm de ancho (una columna de texto), tipografía sin serifa,
-# 600 ppp en las figuras 1-4 y 300 ppp en los mapas. Cada serie lleva marcador
-# y trazo distintos para que la figura se lea en blanco y negro. Los mapas
-# usan la convención de GeoDa (rojo alto-alto, azul bajo-bajo, tonos claros
-# para los atípicos) y cada categoría lleva su cuenta en la leyenda.
+# Propósito
+#   Dibujar las figuras a partir de lo que ya calcularon los scripts
+#   anteriores; aquí no se estima nada nuevo. Los archivos conservan su
+#   nombre; la correspondencia con el artículo es la siguiente.
+#
+#   figura_1_delitos.png           Figura 1 del artículo. Delitos registrados
+#                                  por 100 000 habitantes, 1997-2017 (SESNSP):
+#                                  (a) homicidio doloso; (b) extorsión,
+#                                  secuestro y robo en carreteras con
+#                                  violencia. Sombreado: 2007-2012.
+#   figura_3_evento.png            Figura 2 del artículo. Estudio de eventos:
+#                                  (a) diseño estatal; (b) diseño municipal
+#                                  con el aumento de homicidios del INEGI.
+#                                  Círculos abiertos: grupos cuya ventana
+#                                  formativa terminó antes del repunte;
+#                                  cuadrados: grupos alcanzados por él.
+#                                  Intervalos de 95 %.
+#   figura_4_perfil_percentil.png  Figura 3 del artículo. Efecto sobre el
+#                                  rango esperado de destino por percentil de
+#                                  origen (p10 a p90), con intervalos de 95 %:
+#                                  diseño municipal con el aumento
+#                                  (principal) y con el nivel de homicidios, y
+#                                  diseño estatal. Asterisco: el referente de
+#                                  EE. UU. en p25 (-1.57).
+#
+#   Figuras de consulta (no están en la versión final del artículo):
+#   figura_2_exposicion.png        Los dos componentes de la dosis estatal:
+#                                  (a) fracción de la ventana 10-18 posterior
+#                                  a 2007 por año de nacimiento; (b) índice
+#                                  medio de violencia 2007-2017 por entidad
+#                                  (rayadas: entidades sin observaciones).
+#   figura_5_conglomerados.png     (a) dendrograma de Ward; (b) silueta media
+#                                  por número de conglomerados; (c)
+#                                  trayectoria media de cada conglomerado con
+#                                  bandas de más/menos una d.e.
+#   figura_6_lisa_bivariado.png    Movilidad del municipio contra (a) la tasa
+#                                  de homicidio y (b) el aumento de homicidios
+#                                  de sus vecinos.
+#   figura_G1 a figura_G6          G1 LISA de la violencia; G2 índice de
+#                                  cuatro delitos; G3 cada delito; G4
+#                                  movilidad; G5 riqueza de origen y de
+#                                  destino; G6 riqueza de origen contra la
+#                                  violencia de los vecinos.
+#
+# Formato
+#   174 mm de ancho (una columna de texto), tipografía sin serifa, 600 ppp en
+#   las gráficas y 300 ppp en los mapas. Cada serie lleva marcador y trazo
+#   distintos para que la figura se lea en blanco y negro. Los mapas usan la
+#   convención de GeoDa (rojo alto-alto, azul bajo-bajo, tonos claros para los
+#   atípicos) y cada categoría lleva su cuenta en la leyenda.
+#
 # Sin los microdatos de la ESRU-EMOVI se dibujan sólo las figuras que usan
-# fuentes públicas: 1, 4, G1 y G3.
+# fuentes públicas: figura_1, figura_5, G1 y G3.
 # Salida: output/figuras/*.png
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("23. FIGURAS")
 
+# Paleta, dispositivo gráfico y funciones de apoyo ----
+# abrir() abre un PNG con el tamaño en pulgadas y la resolución indicados;
+# cerrar() lo cierra y lo anota en ESCRITAS para la comprobación final.
 GRIS <- "#595959"; NEGRO <- "#1A1A1A"; AZUL <- "#1F4E79"; ROJO <- "#A63A2B"; VERDE <- "#2E6B2E"
 TIPO_PNG <- if (isTRUE(capabilities("cairo"))) "cairo" else getOption("bitmapType")
 abrir <- function(nombre, ancho_pulg, alto_pulg, ppp = 600, puntos = 9) {
@@ -61,7 +82,7 @@ lienzo <- function(xlim, ylim, xlab = "", ylab = "", xticks = NULL, sombra = NUL
   box(bty = "l", lwd = 0.7)
 }
 
-# ------------------------------------------------------------- Figura 1
+# figura_1_delitos.png (figura 1 del artículo) ----
 panel <- leer_limpio("panel_sesnsp")
 DEL <- c("homicidio", "extorsion", "secuestro", "robo_carr")
 nac <- aggregate(panel[, c(DEL, "pob")], by = list(year = panel$year), FUN = sum, na.rm = TRUE)
@@ -82,7 +103,8 @@ legend("topleft", legend = sapply(ser, `[`, 2), pch = as.integer(sapply(ser, `[`
        col = sapply(ser, `[`, 5), bty = "n", cex = 0.9, seg.len = 2.6)
 cerrar("figura_1_delitos.png")
 
-# ------------------------------------------------------------- Figura 2
+# figura_2_exposicion.png (consulta) ----
+# Esta figura y las dos siguientes usan la encuesta.
 if (HAY_EMOVI) {
 M <- leer_limpio("muestra_estatal")
 anios <- 1959:1998
@@ -114,7 +136,9 @@ legend("topleft", legend = c("En la muestra de estimación", "Sin observaciones"
        border = NA, bty = "n", cex = 0.9)
 cerrar("figura_2_exposicion.png")
 
-# ------------------------------------------------------------- Figura 3
+# figura_3_evento.png (figura 2 del artículo) ----
+# Lee los coeficientes del estudio de eventos guardados por los scripts 10 y
+# 14. Los grupos previos al repunte (y el de referencia) van en azul.
 est <- readRDS(file.path(RUTAS$resultados, "estatal.rds"))
 mun <- readRDS(file.path(RUTAS$resultados, "municipal_inegi.rds"))$municipal_inegi$estimaciones$aum
 ETQ <- c("≤1970", "1971-74", "1975-78", "1979-82", "1983-86", "1987-90", "1991-94", "1995-98")
@@ -152,11 +176,11 @@ legend("bottom", legend = c("Ventana formativa previa al repunte", "Ventana form
        pch = c(21, 15), pt.bg = c("white", NA), col = c(AZUL, ROJO), lty = 1, lwd = 1.2, horiz = TRUE, bty = "n", cex = 0.9, xpd = TRUE)
 cerrar("figura_3_evento.png")
 
-
-# ------------------------------------------------------------- Figura 4
-# Perfil del efecto por percentil de origen: lo que antes era un cuadro. Lee
-# el perfil municipal que guarda 14_municipal_inegi.R y el estatal de
-# 10_disenio_estatal.R; no estima nada nuevo.
+# figura_4_perfil_percentil.png (figura 3 del artículo) ----
+# Perfil del efecto por percentil de origen. Lee el perfil municipal que
+# guarda 14_municipal_inegi.R y el estatal de 10_disenio_estatal.R. Las tres
+# series se desplazan un poco en el eje horizontal (dx) para que los
+# intervalos no se encimen.
 perf <- readRDS(file.path(RUTAS$resultados, "municipal_inegi.rds"))$complementos$perfil_municipal_inegi
 perf_est <- est$movilidad_absoluta$por_percentil
 a_df <- function(l) data.frame(p = 100 * sapply(l, `[[`, "percentil"), e = sapply(l, `[[`, "efecto"),
@@ -186,7 +210,8 @@ cerrar("figura_4_perfil_percentil.png")
 
 }  # fin de las figuras 2, 3 y 4, que usan la encuesta
 
-# ------------------------------------------------------------- Figura 5
+# figura_5_conglomerados.png (consulta) ----
+# Lee el árbol y la partición guardados por 12_conglomerados.R.
 cg <- readRDS(file.path(RUTAS$clean, "conglomerados.rds"))
 cr <- readRDS(file.path(RUTAS$resultados, "conglomerados.rds"))$conglomerados
 ward <- cg$ward; Fm <- cg$Fm; h <- cg$h
@@ -233,7 +258,11 @@ legend("topleft", legend = sapply(tray, function(t) sprintf("Conglomerado %d: %d
 title("(c) Trayectoria media de cada conglomerado", font.main = 1, cex.main = 1.05)
 cerrar("figura_5_conglomerados.png")
 
-# ------------------------------------------------------------- mapas
+# Mapas (consulta) ----
+# Leen el mapa con las medidas y los cuadrantes LISA que escribe
+# 17_espacial.R. mapa() colorea los municipios según su cuadrante; con
+# 'mascara', los municipios sin datos suficientes de movilidad quedan en
+# blanco. dos_paneles() arma una figura con dos mapas y una nota.
 archivo_mapa <- file.path(RUTAS$tablas, "espacial_municipios.gpkg")
 if (EJECUTAR_ESPACIAL && file.exists(archivo_mapa)) {
   suppressPackageStartupMessages(library(sf))
@@ -325,6 +354,9 @@ if (EJECUTAR_ESPACIAL && file.exists(archivo_mapa)) {
   registrar("  Sin output/tablas/espacial_municipios.gpkg: corre antes 17_espacial.R para dibujar los mapas")
 }
 
+# Comprobación final ----
+# Número esperado de archivos: 5 gráficas (2 sin la encuesta) más 7 mapas
+# (2 sin la encuesta) si corrió el módulo espacial.
 comprobar("Se escribieron todas las figuras",
           all(file.exists(file.path(RUTAS$figuras, ESCRITAS))) && length(ESCRITAS) == (if (HAY_EMOVI) 5 else 2) + (if (EJECUTAR_ESPACIAL) (if (HAY_EMOVI) 7 else 2) else 0),
           sprintf("(%d archivos)", length(ESCRITAS)))

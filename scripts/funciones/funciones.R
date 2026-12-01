@@ -1,7 +1,6 @@
-
 # funciones.R — herramientas econométricas y de medición que usan todos los
 #               scripts del proyecto
-# =============================================================================
+#
 # Este archivo no produce resultados por sí mismo. Reúne las piezas que se
 # repiten en todo el análisis, para que cada estimación del artículo use
 # exactamente la misma definición de rangos, efectos fijos, errores estándar y
@@ -16,17 +15,23 @@
 #   5. Inferencia por permutación y estudio de eventos del diseño de triple
 #      diferencia.
 #   6. Lectura de los microdatos de defunciones del INEGI.
-# =============================================================================
 
-# ----------------------------------------------------------- 1. utilidades
-# Desviación estándar "poblacional" (dividida entre n). Se usa solo para
-# estandarizar variables espaciales, donde el estadístico de Moran se define
-# con esa normalización. En todo lo demás se usa sd() (dividida entre n - 1).
+# 1. Utilidades ----
+# Estandarización. sd_pob() es la desviación estándar "poblacional" (dividida
+# entre n); se usa solo para estandarizar variables espaciales, donde el
+# estadístico de Moran se define con esa normalización. En todo lo demás se
+# usa sd() (dividida entre n - 1). zscore() y zscore_pob() restan la media y
+# dividen entre la desviación correspondiente. pval_normal() da el valor p
+# bilateral de un coeficiente con su error estándar, bajo la normal.
 sd_pob <- function(x) sqrt(mean((x - mean(x, na.rm = TRUE))^2, na.rm = TRUE))
 zscore <- function(x) (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)
 zscore_pob <- function(x) (x - mean(x, na.rm = TRUE)) / sd_pob(x)
 pval_normal <- function(b, se) 2 * pnorm(-abs(b / se))
 
+# Registro de la corrida. registrar() imprime un renglón en la consola y lo
+# guarda en el log del script; titulo() escribe un encabezado de sección.
+# iniciar_log() vacía el log y la lista de comprobaciones al empezar cada
+# script; escribir_log() los guarda en output/logs.
 registrar <- function(...) {
   s <- paste0(...)
   cat(s, "\n")
@@ -73,7 +78,8 @@ diagnostico <- function(nombre, detalle) {
   registrar(sprintf("  [diagnóstico] %s %s", nombre, detalle))
 }
 
-# Cuántas de las columnas de interés quedaron sin estimar por colinealidad.
+# TRUE si todas las columnas indicadas tienen coeficiente y error estándar, es
+# decir, si ninguna se perdió por colinealidad con los efectos fijos.
 sin_alias <- function(m, nombres) all(!is.na(m$coef[nombres])) && all(nombres %in% names(m$se))
 
 # Proporción de la varianza (ponderada) de x que NO explican los efectos fijos:
@@ -90,6 +96,8 @@ guardar_resultado <- function(clave, objeto) {
   jsonlite::write_json(objeto, file.path(RUTAS$resultados, paste0(clave, ".json")),
                        auto_unbox = TRUE, digits = NA, pretty = TRUE, null = "null", na = "null")
 }
+# guardar_tabla() escribe un data.frame en output/tablas en CSV (UTF-8);
+# leer_limpio() lee una base intermedia de data/clean y avisa si falta.
 guardar_tabla <- function(df, nombre) {
   write.csv(df, file.path(RUTAS$tablas, paste0(nombre, ".csv")), row.names = FALSE, fileEncoding = "UTF-8")
 }
@@ -119,14 +127,21 @@ pliegues_por_grupo <- function(grupo, k = 5) {
   unname(asign[as.character(grupo)])
 }
 
-# Modelo triple diferencia del diseño estatal con un bloque adicional opcional.
+# Modelo de triple diferencia del diseño estatal (ver 10_disenio_estatal.R):
+# r_des sobre r_ori, dosis, r_ori x dosis (columna "b3") y el bloque de
+# efectos fijos, con errores agrupados por entidad. 'extra' agrega columnas de
+# control; 'cl' y 'y' cambian el conglomerado y la variable de destino.
 ddd_estatal <- function(d, extra = NULL, cl = "p19", y = "r_des") {
   X <- cbind(const = 1, r_ori = d$r_ori, dosis = d$dosis, b3 = d$r_ori * d$dosis, bloque_fijos(d), extra)
   mco_agrupado(d[[y]], X, d$factor, d[[cl]])
 }
+# Abreviaturas de las 32 entidades, en el orden de su clave del INEGI (1 a 32).
 ABREV_ENT <- c("Ags", "BC", "BCS", "Camp", "Coah", "Col", "Chis", "Chih", "CDMX", "Dgo", "Gto", "Gro", "Hgo",
                "Jal", "Méx", "Mich", "Mor", "Nay", "NL", "Oax", "Pue", "Qro", "QR", "SLP", "Sin", "Son", "Tab",
                "Tamps", "Tlax", "Ver", "Yuc", "Zac")
+# Desviación estándar de la intensidad entre las entidades de la muestra (una
+# observación por entidad). Es la escala en que se reportan los coeficientes
+# del diseño estatal: "efecto de una d.e. de intensidad".
 escala_intensidad <- function(d) sd(tapply(d$intens, d$p19, function(x) x[1]))
 
 # Quita acentos y deja solo letras minúsculas, para empatar nombres de entidad.
@@ -138,7 +153,7 @@ exigir_poblacion_municipal <- function() {
     stop("Falta la población municipal de CONAPO 1990-2040. Ver INSTRUCCIONES_DATOS.md")
 }
 
-# ------------------------------------------- 2. indicadoras y efectos fijos
+# 2. Indicadoras y efectos fijos ----
 # Una columna 0/1 por categoría, omitiendo la primera (categoría de
 # referencia). Con 'niveles' se crean todas las categorías aunque alguna no
 # aparezca en la submuestra; con 'quitar' se omite una categoría elegida.
@@ -186,7 +201,7 @@ agregar_tamanos <- function(d) {
   d
 }
 
-# ------------------------------- 3. MCO ponderados con errores agrupados
+# 3. MCO ponderados con errores agrupados ----
 # Estima y = X b por mínimos cuadrados ponderados con el factor de expansión
 # de la encuesta y calcula la matriz de varianzas robusta a correlación dentro
 # de conglomerados (Liang y Zeger), con la corrección de muestra finita
@@ -249,7 +264,7 @@ mco_simple <- function(y, X, w) {
 # origen, sin controles. Es la medida de persistencia intergeneracional.
 pendiente <- function(x, y, w) unname(coef(lm.wfit(cbind(1, x), y, w))[2])
 
-# ----------------------------------------------------------- 4. medición
+# 4. Medición ----
 # Rango percentil ponderado dentro de cada grupo (cohorte de nacimiento del
 # CEEY): cada persona recibe la proporción de la población, ponderada por el
 # factor de expansión, que queda por debajo de ella más la mitad de su propio
@@ -323,7 +338,9 @@ intraestatal <- function(x, ent) {
   z - ave(z, ent, FUN = function(v) mean(v, na.rm = TRUE))
 }
 
-holm <- function(p) p.adjust(p, method = "holm")      # Holm (1979)
+# Corrección de Holm (1979) por pruebas múltiples: controla la probabilidad de
+# cometer al menos un falso positivo en un conjunto de pruebas.
+holm <- function(p) p.adjust(p, method = "holm")
 
 # Índice de Rand ajustado (Hubert y Arabie, 1985): acuerdo entre dos
 # particiones; 1 = idénticas, 0 = lo esperado por azar.
@@ -354,7 +371,7 @@ bayes_empirico <- function(e, p) {
   w * r + (1 - w) * m
 }
 
-# ------------------------------------- 5. permutación y estudio de eventos
+# 5. Permutación y estudio de eventos ----
 # Prueba de aleatorización (Young, 2019). Con 31 entidades los errores
 # agrupados tienden a rechazar de más. La alternativa es reasignar al azar la
 # intensidad de violencia entre entidades (conservando el calendario de cada
@@ -414,7 +431,7 @@ estudio_eventos <- function(d, intens_col = "intens", cl = "p19", tams = NULL, e
        referencia = "1979-82")
 }
 
-# ----------------------------------------------- 6. lectura de defunciones
+# 6. Lectura de defunciones ----
 # Lee las variables pedidas de un archivo DBF de las estadísticas de
 # defunciones del INEGI y las devuelve como números (NA si el campo no es un
 # número entero). El archivo se lee como bytes y solo se decodifican los

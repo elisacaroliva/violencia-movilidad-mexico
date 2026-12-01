@@ -1,7 +1,6 @@
-
 # 05_insumos_municipales.R — muestra municipal y medidas de violencia por
 #                            municipio
-# =============================================================================
+#
 # Propósito
 #   El diseño estatal tiene dos debilidades: 31 entidades dan poca precisión y
 #   el promedio estatal mezcla municipios muy distintos (la mayor parte de la
@@ -27,12 +26,13 @@
 # Salidas (data/clean)
 #   muestra_municipal.rds, inegi_municipal.rds, mapa_municipios.rds,
 #   inegi_estatal.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("05. INSUMOS MUNICIPALES")
 exigir_poblacion_municipal()
 
+# Insumos ----
 MESES <- c("ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO",
            "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE")
 DEL <- c("homicidio", "extorsion", "secuestro", "robo_carr")
@@ -40,7 +40,9 @@ pob_mun <- leer_limpio("pob_municipal_anual")
 pob_11_17 <- leer_limpio("pob_municipal_2011_2017")
 defun <- leer_limpio("defunciones_homicidio")
 
-# ----------------------------------------------- B. SESNSP municipal 2011-2017
+# B. SESNSP municipal 2011-2017 ----
+# Se lee primero porque la muestra municipal (A) usa el total de homicidios
+# dolosos 2011-2017 de cada municipio.
 s <- data.table::fread(ARCHIVOS$sesnsp_mun, encoding = "Latin-1", showProgress = FALSE, colClasses = "character")
 names(s)[1] <- "ANIO"
 for (mm in MESES) s[[mm]] <- suppressWarnings(as.numeric(s[[mm]]))
@@ -52,7 +54,7 @@ filtros <- list(homicidio = s$TIPO == "DOLOSOS" & s$MODALIDAD == "HOMICIDIOS",
                 robo_carr = s$MODALIDAD == "ROBO EN CARRETERAS" & s$TIPO == "CON VIOLENCIA")
 tot_hom <- s[filtros$homicidio & ANIO %in% ANIOS_SESNSP_MUN, .(tot = sum(total)), by = .(mun = INEGI)]
 
-# ------------------------------------------------------- A. muestra municipal
+# A. Muestra municipal ----
 # Requiere la encuesta (ESRU-EMOVI); sin ella se construyen sólo las medidas
 # municipales de violencia, que usan fuentes públicas.
 M <- NULL
@@ -65,6 +67,8 @@ if (HAY_EMOVI) {
   M$Im <- log1p((tot / length(ANIOS_SESNSP_MUN)) / pob * 1e5)        # tasa anual media por 100 000
   M$Im_conteo <- log1p(tot)
   M <- M[!is.na(M$Im), ]
+  # Im: medida estandarizada en la muestra; Dm: desviación respecto de la
+  # media de la entidad (comparación dentro del estado); dosis_m = Dm x frac.
   M$Im <- zscore(M$Im)
   M$Dm <- M$Im - ave(M$Im, M$p19)
   M$dosis_m <- M$Dm * M$frac
@@ -80,7 +84,9 @@ if (HAY_EMOVI) {
   saveRDS(M, file.path(RUTAS$clean, "muestra_municipal.rds"))
 }
 
-# --------------------------------------------- C. tasas del INEGI por municipio
+# C. Tasas del INEGI por municipio ----
+# tasa_periodo(): homicidios sumados en [a0, a1] entre población sumada en el
+# mismo periodo, por 100 000. Los municipios sin registros cuentan con cero.
 tasa_periodo <- function(h, a0, a1) {
   hh <- h[h$anio >= a0 & h$anio <= a1, ]
   e <- tapply(hh$homicidios, hh$cvemun, sum)
@@ -102,7 +108,9 @@ registrar(sprintf("  Correlación entre los log de las tasas de los dos periodos
 if (!is.null(M)) registrar(sprintf("  Encuestados de la muestra municipal sin tasa del INEGI: %d", sum(!(M$mun %in% inegi$cvemun))))
 saveRDS(inegi, file.path(RUTAS$clean, "inegi_municipal.rds"))
 
-# ----------------------------------------------------- E. panel estatal INEGI
+# E. Panel estatal INEGI ----
+# Homicidios por entidad y año de ocurrencia con la población que resulta de
+# sumar los municipios; lo usa el script 13.
 pe <- aggregate(pob ~ cve + anio, data = transform(pob_mun, cve = cvemun %/% 1000), FUN = sum)
 E <- merge(pe, defun$entidad_ocurrencia, by = c("cve", "anio"), all.x = TRUE)
 E$homicidios[is.na(E$homicidios)] <- 0
@@ -110,7 +118,10 @@ E$tasa <- E$homicidios / E$pob * 1e5
 E <- E[E$anio >= 1990 & E$anio <= 2020, ]
 saveRDS(E, file.path(RUTAS$clean, "inegi_estatal.rds"))
 
-# ------------------------------------------------ D. mapa municipal y medidas
+# D. Mapa municipal y medidas ----
+# El mapa (marco geoestadístico 2020) se proyecta a la cónica conforme de
+# Lambert para México (EPSG 6372), en metros, para que distancias y
+# vecindades se calculen en un plano.
 if (!requireNamespace("sf", quietly = TRUE)) {
   registrar("  AVISO: falta el paquete 'sf'; no se construye el mapa (se omitirán 15 y 17).")
 } else {
@@ -151,7 +162,8 @@ if (!requireNamespace("sf", quietly = TRUE)) {
                     cor(G$v4, G$v_nivel, use = "complete.obs"), cor(G$v4, G$v_aumento, use = "complete.obs")))
   saveRDS(G, file.path(RUTAS$clean, "mapa_municipios.rds"))
 }
-# Comprobaciones de las medidas municipales
+
+# Comprobaciones de las medidas municipales ----
 comprobar("Tasas del INEGI no negativas", all(inegi$pre >= 0 & inegi$post >= 0, na.rm = TRUE))
 if (!is.null(M)) {
   comprobar("Medida SESNSP estandarizada en la muestra (media 0, d.e. 1)", abs(mean(M$Im)) < 1e-10 && abs(sd(M$Im) - 1) < 1e-10)

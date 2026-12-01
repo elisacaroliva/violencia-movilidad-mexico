@@ -1,6 +1,5 @@
-# =============================================================================
 # 17_espacial.R — estadística espacial municipal y violencia de los vecinos
-# =============================================================================
+#
 # Propósito
 #   Describir dónde se concentraron la violencia y la movilidad, y probar si
 #   la comparación municipal está contaminada por la violencia de los
@@ -22,8 +21,14 @@
 #     vecinos. Si la de los vecinos importara, los municipios de comparación
 #     también estarían tratados.
 #   * Índice municipal de cuatro delitos: Moran, LISA y triple diferencia.
-# Salida: output/resultados/espacial.rds
-# =============================================================================
+#   * Riqueza del hogar de origen y del hogar actual por municipio de origen.
+#
+# Correspondencia con el artículo: cuadro 7 (Moran y LISA); cuadro 3,
+# renglón 9 (derrames, sección I); cuadro 2, renglón 6 (sección L). El mapa con todas las medidas se escribe
+# en output/tablas/espacial_municipios.gpkg y lo usa 23_figuras.R.
+# Salida: output/resultados/espacial.rds (claves 'espacial', 'espacial2' para
+# el índice de cuatro delitos y la riqueza, y 'delitos_separados').
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("17. ESTADÍSTICA ESPACIAL MUNICIPAL")
@@ -31,7 +36,10 @@ for (p in c("sf", "spdep")) if (!requireNamespace(p, quietly = TRUE)) stop("Inst
 suppressPackageStartupMessages({ library(sf); library(spdep) })
 set.seed(SEMILLA)
 
-# ------------------------------------------------------------ mapa y vecindad
+# A. Mapa y vecindad ----
+# Contigüidad tipo reina: dos municipios son vecinos si comparten al menos un
+# punto de su frontera. Los pesos se estandarizan por renglón, de modo que el
+# "rezago espacial" de un municipio es el promedio de sus vecinos.
 # El mapa con las tasas ya calculadas sale de 05_insumos_municipales.R.
 G <- leer_limpio("mapa_municipios")
 N <- nrow(G)
@@ -54,12 +62,17 @@ vec <- lapply(seq_len(N), function(i) nb[[i]])
 registrar(sprintf("  Municipios: %d; vecinos (reina): mediana %d, máximo %d; islas unidas: %d",
                   N, median(spdep::card(nb)), max(spdep::card(nb)), length(islas)))
 
-# ------------------------------------------------------------ violencia
+# B. Funciones de Moran y LISA ----
+# Medidas de violencia del mapa (construidas en 05_insumos_municipales.R):
 # v_nivel: log(1 + tasa 2007-2017 suavizada); v_pre: lo mismo para 1990-2006;
 # v_aumento: la diferencia. Las versiones "crudas" (sin suavizar) entran en la
 # prueba de derrames, igual que en el diseño municipal.
+# demean() resta la media de la entidad: con ella, Moran mide la agrupación
+# dentro de los estados y no la que se debe a diferencias entre estados.
 demean <- function(x, ent) x - ave(x, ent)
 
+# moran(): I de Moran global con su valor p de permutación; agrega el
+# resultado a la lista 'dest'.
 moran <- function(x, w, etq, dest) {
   m <- spdep::moran.mc(as.numeric(x), w, nsim = N_PERM_ESP, zero.policy = TRUE)
   nul <- m$res[seq_len(N_PERM_ESP)]
@@ -70,7 +83,13 @@ moran <- function(x, w, etq, dest) {
   registrar(sprintf("  %-58s I = %+.3f   z = %6.2f   p = %.3f", etq, m$statistic, z, m$p.value))
   dest
 }
+# Cuadrante de cada municipio según su valor (z) y el de sus vecinos (lag):
+# 1 = alto-alto, 2 = bajo-alto, 3 = bajo-bajo, 4 = alto-bajo.
 cuadrante <- function(z, lag) ifelse(z > 0 & lag > 0, 1, ifelse(z < 0 & lag > 0, 2, ifelse(z < 0 & lag < 0, 3, ifelse(z > 0 & lag < 0, 4, 0))))
+# lisa(): Moran local (LISA) con valores p de permutación condicional. Cuenta
+# los municipios significativos de cada cuadrante con p < 0.05 y con el
+# umbral de Benjamini-Hochberg (FDR). Devuelve el cuadrante de cada
+# municipio, 0 si no es significativo.
 lisa <- function(x, w, etq) {
   x <- as.numeric(x)
   L <- spdep::localmoran_perm(x, w, nsim = N_PERM_ESP, zero.policy = TRUE, iseed = SEMILLA)
@@ -93,6 +112,8 @@ nulo_moran <- spdep::moran.mc(G$v_nivel, Wq, nsim = N_PERM_ESP, zero.policy = TR
 comprobar("La distribución de permutación de Moran está centrada en su valor esperado -1/(n-1)",
           abs(mean(nulo_moran) + 1 / (N - 1)) < 3 * sd(nulo_moran) / sqrt(N_PERM_ESP),
           sprintf("(media %.4f, esperado %.4f)", mean(nulo_moran), -1 / (N - 1)))
+
+# C. Moran global de la violencia ----
 MORAN <- list(); LISA <- list()
 titulo("C. MORAN GLOBAL DE LA VIOLENCIA")
 MORAN <- moran(G$v_nivel, Wq, "Violencia, nivel 2007-17", MORAN)
@@ -109,18 +130,28 @@ MORAN[["Violencia, tasa 2007-17 (Assunção-Reis)"]] <- list(I = unname(mr$stati
 registrar(sprintf("  %-58s I = %+.3f   p = %.3f", "Violencia, tasa 2007-17 (Assunção-Reis)", mr$statistic, mr$p.value))
 MORAN <- moran(demean(G$v_nivel, G$ent), Wq, "Violencia, nivel 2007-17, dentro del estado", MORAN)
 MORAN <- moran(demean(G$v_aumento, G$ent), Wq, "Violencia, aumento, dentro del estado", MORAN)
+
+# D. LISA univariado de la violencia ----
 titulo("D. LISA UNIVARIADO DE LA VIOLENCIA")
 for (z in list(c("v_nivel", "Violencia, nivel 2007-17"), c("v_aumento", "Violencia, aumento"))) {
   l <- lisa(G[[z[1]]], Wq, z[2]); G[[paste0("q_", z[1])]] <- l$q; LISA[[z[2]]] <- l$res
 }
 
-# ------------------------------------------------------------ movilidad
+# E. Movilidad por municipio de origen ----
 # Las secciones E a I usan la encuesta (ESRU-EMOVI). Sin ella, el script hace
 # sólo la estadística espacial de la violencia (A-D y la parte de J que no usa
 # la movilidad) y escribe el mapa con esas medidas.
 Tm <- NULL; en <- NULL; idx_S <- integer(0); BIV <- list(); PERFIL <- list(); DERR <- list(); Mm <- NULL
 if (HAY_EMOVI) {
 titulo("E. MOVILIDAD POR MUNICIPIO DE ORIGEN")
+# Movilidad relativa: residuo de cada persona respecto del rango de destino
+# que predicen su rango de origen y su año de nacimiento (con pendiente por
+# año), en puntos de rango. La movilidad del municipio es la media ponderada
+# de esos residuos, encogida hacia cero según su fiabilidad: encoger() aplica
+# Bayes empírico con lambda = tau2 / (tau2 + s2 / n), donde tau2 es la
+# varianza real entre municipios y s2 la mediana de las varianzas dentro de
+# los municipios. 'sube' es el rango esperado de
+# quienes vienen de la mitad baja (origen < 0.5), encogido hacia su media.
 df <- leer_limpio("emovi_construida")
 df$mun <- suppressWarnings(as.numeric(df$p20_COD))
 P <- df[!is.na(df$mun) & df$mun >= 1001 & df$mun <= 32999 & df$mun %in% G$cvemun, ]
@@ -160,6 +191,11 @@ G$con_mov <- !is.na(G$n) & G$n >= MIN_N_MOV
 registrar(sprintf("  %s personas en %d municipios; tau %.1f, ruido %.1f; fiabilidad media (n >= %d) %.2f",
                   format(nrow(P), big.mark = ","), nrow(Tm), sqrt(en$tau2), sqrt(en$s2), MIN_N_MOV,
                   mean(Tm$fiab[Tm$n >= MIN_N_MOV])))
+
+# F. Moran y LISA de la movilidad ----
+# Solo municipios con al menos MIN_N_MOV encuestados. Como muchos de ellos no
+# son contiguos entre sí, la vecindad son los seis municipios con datos más
+# cercanos (knn_w).
 idx_S <- which(G$con_mov); S <- G[idx_S, ]
 knn_w <- function(sfobj) {
   co <- sf::st_coordinates(sf::st_centroid(sf::st_geometry(sfobj)))
@@ -172,7 +208,10 @@ MORAN <- moran(demean(S$mov, S$ent), Wk, "Movilidad relativa, dentro del estado"
 S10 <- G[!is.na(G$n) & G$n >= 10, ]; MORAN <- moran(S10$mov, knn_w(S10), "Movilidad relativa, sólo municipios con n >= 10", MORAN)
 l <- lisa(S$mov, Wk, "Movilidad relativa"); G$q_mov <- NA; G$q_mov[idx_S] <- l$q; LISA[["Movilidad relativa"]] <- l$res
 
-# ------------------------------------------------------------ bivariado
+# G. LISA bivariado ----
+# Relaciona la movilidad de cada municipio con la violencia promedio de sus
+# vecinos (contigüidad reina sobre los 2 469 municipios). La permutación es
+# condicional: se fija el valor del municipio y se sortean sus vecinos.
 titulo("G. LISA BIVARIADO: MOVILIDAD CONTRA VIOLENCIA DE LOS VECINOS")
 biv_global_p <- function(zx, lag) {
   Ig <- mean(zx * lag); nul <- replicate(N_PERM_ESP, mean(sample(zx) * lag))
@@ -238,6 +277,7 @@ hh <- table(G$NOM_ENT[!is.na(G$qb_v_nivel) & G$qb_v_nivel == 1]); BIV$HH_por_est
 registrar("  Baja movilidad rodeada de violencia (LH, nivel): ", paste(names(lh), lh, collapse = ", "))
 registrar("  Alta movilidad rodeada de violencia (HH, nivel): ", paste(names(hh), hh, collapse = ", "))
 
+# H. Perfil regional ----
 # Perfil regional: en qué regiones del CEEY caen los municipios de cada
 # cuadrante. La región de cada entidad es la más frecuente entre sus
 # encuestados (región a los 14 años).
@@ -254,7 +294,10 @@ for (z in list(c("q_v_nivel", "Violencia nivel"), c("q_mov", "Movilidad"), c("qb
   registrar(sprintf("  %s:", z[2])); registrar(paste(capture.output(print(tab)), collapse = "\n"))
 }
 
-# ------------------------------------------------------------ derrames
+# I. Derrames ----
+# El diseño municipal con la violencia del propio municipio, la de sus
+# vecinos y el promedio de ambos, todas como desviación de la media de la
+# entidad. Errores agrupados por municipio y, como alternativa, por entidad.
 titulo("I. DERRAMES: VIOLENCIA DE LOS MUNICIPIOS VECINOS")
 Mm <- leer_limpio("muestra_municipal")
 tdum <- dummies(Mm$tam, "t_"); for (cc in colnames(tdum)) Mm[[cc]] <- tdum[, cc]; TAMS <- colnames(tdum)
@@ -290,7 +333,9 @@ for (z in list(list("propio", "(1) Sólo el municipio propio", "D_aum"), list("p
 registrar(sprintf("  Correlación intraestatal propia-vecinos (aumento): %.2f", cor(Mm$D_aum, Mm$L_aum)))
 }  # fin de las secciones que usan la encuesta
 
-# ----------------------------------------- índice de cuatro delitos (espacial2)
+# J. Índice municipal de cuatro delitos ----
+# Moran y LISA del índice y de cada delito, y el bivariado de la movilidad
+# contra el índice de los vecinos. Se guarda bajo la clave 'espacial2'.
 titulo("J. ÍNDICE MUNICIPAL DE CUATRO DELITOS DEL SESNSP, 2011-2017")
 DEL <- c(homicidio = "Homicidio doloso", extorsion = "Extorsión", secuestro = "Secuestro", robo_carr = "Robo en carreteras con violencia")
 OUT2 <- list(moran = list(), lisa = list(), bivariado = list())
@@ -328,7 +373,7 @@ if (all(ok4) && HAY_EMOVI) {
   lh4 <- table(G$NOM_ENT[!is.na(G$qb_v4) & G$qb_v4 == 2]); OUT2$bivariado$LH_indice_por_estado <- as.list(sort(lh4, decreasing = TRUE))
 }
 
-# ------------------------------------------------------------ riqueza
+# K. Riqueza del hogar por municipio de origen ----
 # K y L usan la encuesta.
 if (HAY_EMOVI) {
 # Riqueza promedio del hogar de origen (rango de activos a los 14, 0-100) y de
@@ -362,6 +407,9 @@ for (z in RIQ) for (y in list(c("v_nivel", "homicidio INEGI 2007-17"), c("v_aume
   OUT2$bivariado[[paste0(clave, ", dentro del estado")]] <- bivariado_dentro(S[[z[1]]], S$ent, idx_S, G[[y[1]]], "  dentro del estado")
 }
 
+# L. Triple diferencia con el índice de cuatro delitos ----
+# El diseño municipal con el homicidio del SESNSP (suavizado) y con el índice
+# de cuatro delitos, como desviaciones de la media de la entidad.
 M4 <- leer_limpio("muestra_municipal")
 for (cc in colnames(tdum)) M4[[cc]] <- dummies(M4$tam, "t_")[, cc]
 M4 <- M4[M4$mun %in% G$cvemun, ]
@@ -382,6 +430,7 @@ for (z in list(c("Dh", "Homicidio doloso SESNSP, 2011-17 (suavizado)"), c("D4", 
 
 }  # fin de K y L
 
+# Salidas ----
 sf::st_write(G, file.path(RUTAS$tablas, "espacial_municipios.gpkg"), delete_dsn = TRUE, quiet = TRUE)
 write.csv(sf::st_drop_geometry(G), file.path(RUTAS$tablas, "espacial_municipios.csv"), row.names = FALSE)
 R <- list(espacial = list(municipios = N, min_n_movilidad = MIN_N_MOV, municipios_movilidad = length(idx_S),

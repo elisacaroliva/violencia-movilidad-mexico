@@ -1,7 +1,6 @@
-# =============================================================================
 # 22_bosque_causal.R — ¿hay grupos para los que la violencia sí cambió la
 #                      movilidad? Heterogeneidad con un bosque causal
-# =============================================================================
+#
 # Propósito
 #   El efecto promedio del diseño municipal es pequeño y no significativo.
 #   Un promedio cercano a cero puede esconder efectos de signo contrario en
@@ -34,17 +33,25 @@
 #      ajustando ruido.
 # Requiere el paquete grf. Con N_PERM_BOSQUE = 200 el módulo tarda del orden
 # de una hora; con 0 se omite la permutación.
+#
+# Correspondencia con el artículo: cuadro 4, panel C, y anexo A.4.
 # Salida: output/resultados/bosque_causal.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("22. BOSQUE CAUSAL: HETEROGENEIDAD DEL EFECTO MUNICIPAL")
 if (!requireNamespace("grf", quietly = TRUE)) stop("Instala el paquete 'grf' (install.packages('grf'))")
 exigir_poblacion_municipal()
 
+# Parámetros del bosque ----
+# ARBOLES_PERM: bosques más chicos para la prueba de permutación.
 PLIEGUES <- 5; ARBOLES <- 2000; ARBOLES_PERM <- 400; HOJA <- 100
 n_perm <- if (exists("N_PERM_BOSQUE")) N_PERM_BOSQUE else 200
 
+# Datos y características ----
+# Medidas municipales como en el script 14 y las 11 características del hogar
+# de origen entre las que el bosque busca heterogeneidad. La escolaridad de
+# los padres faltante se imputa con la mediana y se marca con una indicadora.
 M <- leer_limpio("muestra_municipal")
 inegi <- leer_limpio("inegi_municipal")
 tdum <- dummies(M$tam, "t_"); for (cc in colnames(tdum)) M[[cc]] <- tdum[, cc]; TAMS <- colnames(tdum)
@@ -66,7 +73,9 @@ CARAC <- c(r_ori = "Rango de origen", mujer = "Mujer", rural = "Origen rural", e
 X <- sapply(names(CARAC), function(v) as.numeric(M[[v]]))
 w <- M$factor; mun <- M$mun; ent <- M$p19; frac <- M$frac
 
-# 1. Residualización por MCO ponderados
+# 1. Residualización por MCO ponderados ----
+# res() devuelve el residuo de una variable respecto de FE (efectos fijos y
+# características). pl asigna cada municipio a uno de los cinco pliegues.
 FE <- cbind(1, M$r_ori, bloque_fijos(M, tams = TAMS), X[, setdiff(names(CARAC), c("r_ori", "tam"))])
 sw <- sqrt(w); qrF <- qr(FE * sw)
 res <- function(v) qr.resid(qrF, v * sw) / sw
@@ -78,6 +87,14 @@ comprobar("Ningún municipio aparece en más de un pliegue", all(tapply(pl, mun,
 registrar(sprintf("  %s personas en %d municipios; pliegues de %s personas", format(nrow(M), big.mark = ","),
                   length(unique(mun)), paste(table(pl), collapse = "/")))
 
+# 2 y 3. Funciones del bosque y de las pruebas ----
+# bosque(): entrena un bosque causal sobre los residuos (Y.hat y W.hat en
+# cero porque ya se quitaron los efectos fijos).
+# fuera_de_muestra(): predice el efecto de cada persona con un bosque que no
+# vio su pliegue; med es el efecto medio predicho dentro del pliegue.
+# quintil_en_pliegue(): quintil del efecto predicho dentro de cada pliegue.
+# pruebas(): calibración (coeficiente 'het') y GATES por quintil.
+# permutar(): reasigna la medida entre municipios de la misma entidad.
 bosque <- function(Tr, arboles, semilla, filas) {
   grf::causal_forest(X[filas, , drop = FALSE], Yr[filas], Tr[filas], Y.hat = 0, W.hat = 0, sample.weights = w[filas],
                      num.trees = arboles, sample.fraction = 0.45, min.node.size = HOJA, honesty = TRUE, seed = semilla)
@@ -112,6 +129,11 @@ permutar <- function(D) {
   t$D[match(mun, t$mun)]
 }
 
+# Estimación para cada medida ----
+# Para el aumento y el nivel: efecto promedio sobre residuos, efectos
+# predichos fuera de muestra, calibración, GATES, perfil de características
+# en los quintiles extremos, efecto por decil de origen, permutación e
+# importancia de las características.
 SALIDA <- list(n = nrow(M), municipios = length(unique(mun)), caracteristicas = as.list(CARAC), pliegues = PLIEGUES,
                arboles = ARBOLES, hoja_minima = HOJA, n_perm = n_perm)
 for (z in list(c("D_aum", "INEGI, aumento sobre 1990-2006"), c("D_niv", "INEGI, nivel 2007-17"))) {
@@ -170,6 +192,8 @@ for (z in list(c("D_aum", "INEGI, aumento sobre 1990-2006"), c("D_niv", "INEGI, 
                          gates = r$gates * esc, gates_se = r$gates_se * esc, q5_q1 = r$q5_q1 * esc, q5_q1_se = r$q5_q1_se * esc,
                          permutacion = perm, perfil_extremos = clan, efecto_por_decil_origen = perfil, importancia = importancia)
 }
+
+# Comprobación y salida ----
 # Frisch-Waugh-Lovell: el coeficiente de la dosis en el modelo completo es
 # exactamente el de la regresión de residuo sobre residuo.
 X14 <- cbind(const = 1, r_ori = M$r_ori, trat = M$D_aum * frac, bloque_fijos(M, tams = TAMS),

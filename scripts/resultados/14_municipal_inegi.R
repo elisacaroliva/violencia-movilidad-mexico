@@ -1,7 +1,6 @@
-# =============================================================================
-# 14_municipal_inegi.R — DISEÑO PRINCIPAL: municipios comparados dentro de su
+# 14_municipal_inegi.R — diseño principal: municipios comparados dentro de su
 #                        entidad, con defunciones por homicidio del INEGI
-# =============================================================================
+#
 # Propósito
 #   Es la estimación principal del artículo. Atiende las dos debilidades del
 #   diseño estatal: más unidades tratadas (821 municipios) y un periodo de
@@ -27,13 +26,21 @@
 #     resultado cambia entre quienes se quedaron, con prueba formal de la
 #     diferencia en un modelo completamente interactuado
 #   * perfil del efecto por percentil de origen
+#
+# Correspondencia con el artículo: cuadro 2; cuadro 3, renglones 1, 6 y 12;
+# figura 2, panel b; figura 3 (series municipales).
 # Salida: output/resultados/municipal_inegi.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("14. DISEÑO MUNICIPAL CON DEFUNCIONES DEL INEGI (diseño principal)")
 exigir_poblacion_municipal()
 
+# Datos y medidas ----
+# frac_pre: fracción de la ventana de 10 a 18 años que cayó en 1990-2006 (la
+# usa el placebo). intraestatal() estandariza cada medida en la muestra y le
+# resta la media de la entidad de origen. cero_pre marca municipios sin
+# homicidios en 1990-2006.
 M <- leer_limpio("muestra_municipal")
 inegi <- leer_limpio("inegi_municipal")
 tdum <- dummies(M$tam, "t_"); for (cc in colnames(tdum)) M[[cc]] <- tdum[, cc]; TAMS <- colnames(tdum)
@@ -59,6 +66,12 @@ registrar(sprintf("  %s encuestados en %d municipios (%d sin tasa del INEGI)",
 registrar(sprintf("  Pendiente base %.3f; con ventana en 1990-2006: %.1f%%; municipio sin homicidios previos: %.1f%%",
                   PEND, 100 * mean(M$frac_pre > 0), 100 * mean(M$cero_pre)))
 
+# Funciones de estimación ----
+# ajustar(): triple diferencia con la medida D por la fracción de la ventana
+# 'frac'. Devuelve b3 y el efecto en p25 por d.e. de la medida, el intervalo
+# de 95 % del efecto en p25 y si ese intervalo contiene el referente de EE. UU.
+# limpio() quita el objeto del modelo antes de guardar; renglon() imprime una
+# línea del log.
 ajustar <- function(d, D, frac = "frac", extra = NULL, cl = "mun") {
   dosis <- d[[D]] * d[[frac]]
   X <- cbind(const = 1, r_ori = d$r_ori, trat = dosis, b3 = d$r_ori * dosis, bloque_fijos(d, tams = TAMS), extra)
@@ -77,7 +90,9 @@ renglon <- function(etq, r) registrar(sprintf("  %-46s %+.4f (%.4f) EMD %4.1f%% 
   etq, r$b3, r$se, 100 * r$emd_pct, r$p25, r$se_p25, r$ic_bajo, r$ic_alto,
   if (!is.null(r[["F"]])) sprintf("  F=%.2f p=%.3f", r[["F"]], r[["p"]]) else ""))
 
-# Comprobaciones del diseño municipal
+# Comprobaciones y equilibrio ----
+# Equilibrio: la dosis municipal no debería predecir características fijadas
+# antes de la exposición, con efectos fijos de entidad y de año de nacimiento.
 FE_mun <- cbind(1, M$r_ori, bloque_fijos(M, tams = TAMS))
 comprobar("Todas las medidas municipales tienen media cero dentro de cada entidad",
           all(sapply(c("D_niv", "D_aum", "D_pre"), function(v) max(abs(tapply(M[[v]], M$p19, mean))) < 0.05)))
@@ -94,6 +109,9 @@ for (z in list(c("ed_pad", "Escolaridad de los padres"), c("rural", "Origen rura
                       pval_normal(mb$coef[["dosis"]], mb$se[["dosis"]])))
 }
 
+# C. El diseño intraestatal con cada medida ----
+# Para cada medida: estimación, estudio de eventos (tendencias previas) y el
+# error estándar agrupado por entidad como alternativa.
 titulo("C. EL DISEÑO INTRAESTATAL CON CADA MEDIDA")
 ESPEC <- list(c("ses", "(1) SESNSP, tasa 2011-17", "D_ses"), c("niv", "(2) INEGI, nivel 2007-17", "D_niv"),
               c("aum", "(3) INEGI, aumento sobre 1990-2006", "D_aum"))
@@ -108,6 +126,10 @@ for (e in ESPEC) {
   EST[[e[1]]] <- limpio(r); renglon(e[2], r)
 }
 
+# D. Violencia previa al repunte ----
+# Placebo: la violencia de 1990-2006 asignada a la ventana formativa en
+# 1990-2006. Después, el nivel y el aumento controlando por esa exposición
+# previa (dpre y su interacción con el rango).
 comprobar("El placebo usa solo cohortes con ventana formativa en 1990-2006", all(M$frac_pre[M$nac > 1996] == 0))
 titulo("D. VIOLENCIA PREVIA AL REPUNTE")
 EST$placebo_pre <- limpio(ajustar(M, "D_pre", frac = "frac_pre"))
@@ -118,6 +140,10 @@ ctrl <- cbind(dpre = dpre, dpre_r = dpre * M$r_ori)
 EST$niv_ctrl <- limpio(ajustar(M, "D_niv", extra = ctrl)); renglon("Nivel + control de exposición previa", EST$niv_ctrl)
 EST$aum_ctrl <- limpio(ajustar(M, "D_aum", extra = ctrl)); renglon("Aumento + control de exposición previa", EST$aum_ctrl)
 
+# E. Sensibilidad ----
+# Sin los municipios que no registraron homicidios en 1990-2006 (para ellos
+# el aumento coincide con el nivel, porque log(1 + 0) = 0) y sin
+# corresidentes con sus padres.
 titulo("E. SENSIBILIDAD")
 sub <- M[M$cero_pre == 0, ]
 for (e in list(c("aum_sin_ceros", "D_aum"), c("niv_sin_ceros", "D_niv"))) {
@@ -127,6 +153,11 @@ for (e in list(c("aum_sin_ceros", "D_aum"), c("niv_sin_ceros", "D_niv"))) {
 EST$aum_sin_corresidentes <- limpio(ajustar(M[M$corresid == 0, ], "D_aum"))
 renglon("Aumento, sin corresidentes", EST$aum_sin_corresidentes)
 
+# F. Migración entre municipios ----
+# Requiere la llave del municipio de residencia actual (ESRU_mun_2.dta).
+# Primero, si la dosis predice mudarse de municipio (modelo lineal de
+# probabilidad); después, el diseño por separado para quienes se quedaron y
+# quienes se mudaron.
 titulo("F. MIGRACIÓN ENTRE MUNICIPIOS")
 mig <- list()
 if (file.exists(ARCHIVOS$llave_mun)) {
@@ -156,7 +187,7 @@ if (file.exists(ARCHIVOS$llave_mun)) {
   # regresiones por separado), se expresa todo por d.e. de la muestra
   # completa y se agrupa por municipio de origen, de modo que la covarianza
   # entre los dos grupos del mismo municipio entra en el error de la
-  # diferencia. Ojo: mudarse puede ser consecuencia de la violencia, así que
+  # diferencia. Mudarse puede ser consecuencia de la violencia, así que
   # la comparación es descriptiva.
   titulo("F2. ¿DIFIERE EL EFECTO ENTRE QUIENES SE QUEDARON Y QUIENES SE MUDARON?")
   for (e in list(c("niv", "D_niv"), c("aum", "D_aum"))) {
@@ -188,6 +219,9 @@ if (file.exists(ARCHIVOS$llave_mun)) {
   }
 } else registrar("  Sin la llave de municipio de residencia (ESRU_mun_2.dta); se omite.")
 
+# G. Perfil por percentil de origen ----
+# Efecto sobre el rango esperado de quien nace en el percentil p (b2 + p b3),
+# en puntos de rango por d.e., para el aumento y el nivel (figura 3).
 titulo("G. PERFIL POR PERCENTIL DE ORIGEN")
 perfil <- list()
 for (D in c("D_aum", "D_niv")) {
@@ -204,6 +238,7 @@ guardar_tabla(do.call(rbind, lapply(names(EST), function(k) data.frame(clave = k
   p25 = EST[[k]]$p25, se_p25 = EST[[k]]$se_p25, F = if (is.null(EST[[k]][["F"]])) NA else EST[[k]][["F"]],
   p = if (is.null(EST[[k]][["p"]])) NA else EST[[k]][["p"]], n = EST[[k]]$n))), "tm_municipal_inegi")
 
+# Resultados ----
 cc <- function(a, b) cor(M[[a]], M[[b]])
 R <- list(municipal_inegi = list(
   periodos = list(pre = PERIODO_PRE, post = PERIODO_POST),

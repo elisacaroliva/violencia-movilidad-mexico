@@ -1,6 +1,5 @@
-# =============================================================================
 # 12_conglomerados.R — agrupamiento de las trayectorias estatales de violencia
-# =============================================================================
+#
 # Propósito
 #   La dosis supone que el repunte empezó en 2007 en todo el país. El
 #   agrupamiento de las 32 trayectorias del índice (1997-2017) contrasta ese
@@ -19,7 +18,7 @@
 #     intensidad solo entre las entidades del grupo.
 #   Los conglomerados se numeran del más grande al más pequeño.
 # Salida: output/resultados/conglomerados.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("12. CONGLOMERADOS DE TRAYECTORIAS")
@@ -32,16 +31,23 @@ if (HAY_EMOVI) {                    # la triple diferencia por conglomerado usa 
   K <- sd(tapply(M$intens, M$p19, function(x) x[1]))
 }
 
+# Matriz de trayectorias ----
+# W: índice de violencia por entidad (renglones) y año (columnas). Fm: cada
+# renglón estandarizado (media 0, d.e. 1), de modo que dos entidades con la
+# misma forma y distinto nivel quedan iguales.
 W <- tapply(panel$indice, list(panel$cve, panel$year), mean)
 anios <- as.integer(colnames(W))
 Fm <- t(apply(W, 1, function(x) (x - mean(x)) / sd(x)))
 Xc <- Fm
 registrar(sprintf("  Matriz: %d entidades x %d años (%d-%d)", nrow(Xc), ncol(Xc), min(anios), max(anios)))
+# Agrupamiento jerárquico de Ward sobre distancias euclidianas.
 D <- dist(Xc)
 h <- hclust(D, method = "ward.D2")
 coph <- cor(D, cophenetic(h))
 registrar(sprintf("  Ward. Correlación cofenética: %.3f", coph))
 
+# Validación del número de grupos ----
+# Silueta media para k = 2 a 8 con Ward y con k-medias.
 sil <- function(lab) mean(cluster::silhouette(lab, D)[, 3])
 sil_w <- list(); sil_k <- list(); set.seed(SEMILLA)
 for (k in 2:8) {
@@ -52,6 +58,9 @@ for (k in 2:8) {
   registrar(sprintf("  k=%d: silueta Ward %.3f  k-medias %.3f  tamaños Ward %s", k, sil_w[[as.character(k)]],
                     sil_k[[as.character(k)]], paste(sort(table(etw), decreasing = TRUE), collapse = "/")))
 }
+# Partición elegida (k = K_CONGLOM) y su estabilidad: acuerdo con k-medias
+# (Rand ajustado) y acuerdo medio con Ward en submuestras del 80 % de las
+# entidades.
 ward <- cutree(h, K_CONGLOM)
 # Numeración: 1 = el conglomerado con más entidades (empates por año de pico)
 tam_cg <- table(ward)
@@ -70,6 +79,9 @@ aris <- replicate(N_SUBMUESTRAS, {
 })
 registrar(sprintf("  Rand ajustado Ward vs k-medias: %.3f; estabilidad media %.3f, p5 %.3f",
                   ari, mean(aris), quantile(aris, 0.05)))
+# DBSCAN estatal con varios radios (eps) y minPts = 3. d4 es la distancia de
+# cada entidad a su tercer vecino más cercano (el primer valor ordenado es la
+# distancia a sí misma), referencia usual para elegir eps.
 d4 <- apply(as.matrix(D), 1, function(r) sort(r)[4])
 dbs <- list()
 if (requireNamespace("dbscan", quietly = TRUE)) {
@@ -140,6 +152,9 @@ if (requireNamespace("dbscan", quietly = TRUE)) {
   }
 }
 
+# Perfiles de los conglomerados ----
+# Para cada conglomerado: número de entidades, año del pico de su trayectoria
+# media, intensidad media 2007-2017 y entidades que lo forman.
 ABREV <- ABREV_ENT
 perfiles <- lapply(sort(unique(ward)), function(cg) {
   ent <- as.integer(names(ward)[ward == cg])
@@ -150,6 +165,9 @@ perfiles <- lapply(sort(unique(ward)), function(cg) {
 for (p in perfiles) registrar(sprintf("  Conglomerado %d (%d entidades) pico %d, intensidad media %+.3f: %s",
                                       p$cg, p$n_entidades, p$pico, p$intensidad_media, paste(p$entidades, collapse = ", ")))
 
+# Triple diferencia dentro de cada conglomerado ----
+# El modelo principal estimado solo con las entidades del conglomerado; la
+# permutación reasigna la intensidad entre esas mismas entidades.
 porcg <- list()
 if (HAY_EMOVI) {
   M$cg <- ward[as.character(M$p19)]
@@ -169,6 +187,8 @@ if (HAY_EMOVI) {
     }
   }
 }
+
+# Comprobaciones y salidas ----
 comprobar("Las trayectorias están estandarizadas dentro de cada entidad", max(abs(rowMeans(Fm))) < 1e-10)
 comprobar("Los conglomerados cubren las 32 entidades sin traslape", length(ward) == 32 && sum(table(ward)) == 32)
 comprobar("Correlación cofenética entre 0 y 1 y siluetas entre -1 y 1",

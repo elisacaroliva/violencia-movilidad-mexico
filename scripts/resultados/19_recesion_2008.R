@@ -1,7 +1,6 @@
-# =============================================================================
 # 19_recesion_2008.R — ¿la dosis de violencia confunde el efecto de la
 #                      recesión de 2008-2009?
-# =============================================================================
+#
 # Propósito
 #   Las cohortes expuestas a la violencia también vivieron, en la misma
 #   ventana, la recesión de 2008-2009, que golpeó más a las entidades
@@ -25,12 +24,18 @@
 #   cada cohorte y x cada cohorte x rango: absorbe cualquier patrón de la
 #   recesión por generación, no sólo el de la ventana 10-18.
 #   Si b3 se mueve poco entre (1) y (4), la recesión no explica el resultado.
+#
+# Correspondencia con el artículo: sección 4.5 y anexo A.2.
 # Salida: output/resultados/recesion.rds
-# =============================================================================
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("19. RECESIÓN DE 2008-2009 Y DOSIS DE VIOLENCIA")
 
+# A. Choque de la recesión por entidad ----
+# Lectura del PIB estatal del INEGI. Cada renglón del archivo describe una
+# serie en la columna 'Descriptores'; se conservan las del PIB a precios de
+# mercado de 2018 y se identifica la entidad por su nombre.
 archivo_pib <- list.files(file.path(RUTAS$raw, "pib"), pattern = "pibe.*\\.csv$", full.names = TRUE)[1]
 if (is.na(archivo_pib)) stop("Falta el PIB por entidad del INEGI en data/raw/pib (ver INSTRUCCIONES_DATOS.md)")
 
@@ -51,6 +56,7 @@ P <- P[!duplicated(rownames(P)), , drop = FALSE]
 P <- P[order(as.integer(rownames(P))), , drop = FALSE]
 comprobar("PIB a precios constantes para las 32 entidades en 2007 y 2009",
           nrow(P) == 32 && all(P[, c("2007", "2009")] > 0, na.rm = FALSE))
+# El total nacional del mismo archivo sirve para comprobar la lectura.
 nac_pib <- read.csv(archivo_pib, fileEncoding = "UTF-8-BOM", check.names = FALSE, stringsAsFactors = FALSE)
 nac_pib <- nac_pib[grepl("PIBPM", nac_pib$Descriptores) & grepl("precios de 2018", nac_pib$Descriptores) &
                      grepl("Estados Unidos Mexicanos", nac_pib$Descriptores), ]
@@ -70,6 +76,7 @@ intens <- leer_limpio("intensidad_estatal")
 r_cv <- cor(choque[as.character(intens$cve)], intens$intens)
 registrar(sprintf("  Correlación entre la contracción y la intensidad de violencia, 32 entidades: %+.3f", r_cv))
 
+# Exposición individual a la recesión ----
 # Estimaciones con la encuesta (ESRU-EMOVI).
 EST <- list(); exp_rec <- NA; corr_dos <- NA
 if (HAY_EMOVI) {
@@ -84,12 +91,16 @@ comprobar("La exposición a la recesión está entre 0 y 2/9 y es cero para quie
 registrar(sprintf("  Con alguna exposición a la recesión: %.1f%%; correlación entre las dos dosis: %+.3f",
                   100 * mean(M$psi > 0), cor(M$dosis, M$dosis_rec)))
 
+# estimar(): triple diferencia estatal con las columnas 'extra' como control;
+# b3 por d.e. de intensidad.
 estimar <- function(extra, etq) {
   m <- ddd_estatal(M, extra = extra)
   b <- m$coef[["b3"]] * K; se <- m$se[["b3"]] * K
   registrar(sprintf("  %-48s b3 %+.4f (%.4f)  t %+.2f  EMD %.1f%%", etq, b, se, b / se, 100 * 2.8 * se / PEND))
   list(etiq = etq, b3 = b, se = se, t = b / se, emd_pct = 2.8 * se / PEND)
 }
+
+# B. Triple diferencia con controles de recesión ----
 titulo("B. TRIPLE DIFERENCIA CON CONTROLES DE RECESIÓN")
 C <- dummies(as.integer(M$nac), "c_")
 EST <- list(
@@ -101,6 +112,8 @@ EST <- list(
           "+ caída del PIB x cohorte x rango (saturado)"))
 exp_rec <- mean(M$psi > 0); corr_dos <- cor(M$dosis, M$dosis_rec)
 }
+
+# Salidas ----
 if (length(EST)) guardar_tabla(filas_a_df(EST), "tf_recesion")
 guardar_tabla(data.frame(cve = as.integer(names(choque)), entidad = ABREV_ENT[as.integer(names(choque))], choque = choque),
               "recesion_choque_entidad")

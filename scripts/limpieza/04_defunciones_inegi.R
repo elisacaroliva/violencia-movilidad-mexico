@@ -1,7 +1,6 @@
-
 # 04_defunciones_inegi.R — homicidios por municipio y año a partir de las
 #                          actas de defunción del INEGI, 1990-2020
-# =============================================================================
+#
 # Propósito
 #   El diseño principal mide la violencia municipal con defunciones por
 #   homicidio y no con denuncias, por tres razones:
@@ -38,12 +37,15 @@
 #          defunciones/. Son conteos agregados de una fuente pública y se
 #          distribuyen con el paquete: sin los 1.9 GB de microdatos, el script
 #          parte de ellos y todo lo demás corre igual.
-# El resultado se guarda y no se recalcula mientras los archivos no cambien.
-# =============================================================================
+#
+# Para no releer 1.9 GB en cada corrida, el resultado se guarda y no se
+# recalcula mientras los archivos DBF no cambien.
+
 source(file.path(Sys.getenv("REPLICA_RAIZ", "."), "scripts", "00_configuracion.R"), encoding = "UTF-8")
 iniciar_log()
 titulo("04. HOMICIDIOS EN LAS ACTAS DE DEFUNCIÓN DEL INEGI")
 
+# Archivos de entrada y salida ----
 salida <- file.path(RUTAS$clean, "defunciones_homicidio.rds")
 arch <- list.files(RUTAS$defunciones, pattern = "^defun.*\\.dbf$", recursive = TRUE,
                    full.names = TRUE, ignore.case = TRUE)
@@ -54,6 +56,9 @@ PANELES <- c("entidad_ocurrencia", "entidad_residencia", "municipio_ocurrencia",
 dir_ins <- file.path(RUTAS$insumos, "defunciones")
 csv_ins <- file.path(dir_ins, paste0("homicidios_", PANELES, ".csv"))
 
+# Tres casos: (1) no hay microdatos: se parte de los paneles agregados que se
+# distribuyen con el proyecto; (2) hay microdatos y los paneles ya están al
+# día: no se recalculan; (3) hay microdatos nuevos: se leen y se agregan.
 if (length(arch) == 0) {
   if (!all(file.exists(csv_ins))) stop("No hay archivos DEFUNxx.dbf en data/raw/defunciones ni paneles en data/insumos/defunciones. Ver INSTRUCCIONES_DATOS.md")
   registrar("  Sin los microdatos de defunciones: se usan los paneles agregados de data/insumos/defunciones")
@@ -63,6 +68,9 @@ if (length(arch) == 0) {
   registrar(sprintf("  Archivos de defunciones encontrados: %d", length(arch)))
   registrar("  Los paneles ya existen y están al día; no se recalculan.")
 } else {
+  # Lectura de los microdatos, un archivo por año de registro. De cada
+  # archivo se conservan solo los homicidios (PRESUNTO = 2) y se recodifican
+  # el año de ocurrencia, las claves de entidad y municipio y la edad.
   CAMPOS <- c("PRESUNTO", "ENT_OCURR", "MUN_OCURR", "ENT_RESID", "MUN_RESID", "ANIO_OCUR", "SEXO", "EDAD")
   partes <- list()
   for (f in arch) {
@@ -75,6 +83,8 @@ if (length(arch) == 0) {
     eo[!(eo %in% 1:32)] <- NA; er[!(er %in% 1:32)] <- NA
     mo <- ifelse(!is.na(eo) & !is.na(mo) & mo >= 1 & mo <= 570, eo * 1000 + mo, NA)
     mr <- ifelse(!is.na(er) & !is.na(mr) & mr >= 1 & mr <= 570, er * 1000 + mr, NA)
+    # EDAD: 4xxx = edad en años cumplidos; los códigos menores a 4000
+    # corresponden a edades en horas, días o meses (menores de un año).
     ed <- d$EDAD[h]; ed <- ifelse(!is.na(ed) & ed >= 4001 & ed <= 4120, ed - 4000, ifelse(!is.na(ed) & ed < 4000, 0, NA))
     joven <- !is.na(d$SEXO[h]) & d$SEXO[h] == 1 & !is.na(ed) & ed >= 15 & ed <= 39
     ok <- !is.na(anio)
@@ -83,6 +93,9 @@ if (length(arch) == 0) {
                       format(sum(ok), big.mark = ",")))
     rm(d); gc(verbose = FALSE)
   }
+  # Paneles de conteos: cuenta() cuenta homicidios por unidad geográfica y
+  # año de ocurrencia, opcionalmente solo para un subconjunto (hombres de 15
+  # a 39 años).
   A <- data.table::rbindlist(partes)
   cuenta <- function(col, filtro, nombre) {
     x <- A[filtro & !is.na(A[[col]]), .(homicidios = .N), by = c(col, "anio")]
@@ -98,18 +111,21 @@ if (length(arch) == 0) {
     municipio_hombres_15_39 = cuenta("mo", A$joven, "cvemun"))
   saveRDS(paneles, salida)
 }
+# Los paneles se escriben también en CSV en data/insumos/defunciones, que es
+# lo que se distribuye con el proyecto.
 paneles <- readRDS(salida)
 if (length(arch) > 0) {
   dir.create(dir_ins, showWarnings = FALSE, recursive = TRUE)
   for (k in PANELES) write.csv(paneles[[k]], file.path(dir_ins, paste0("homicidios_", k, ".csv")), row.names = FALSE)
 }
+
+# Serie nacional y comprobaciones ----
 nac <- aggregate(homicidios ~ anio, data = paneles$entidad_ocurrencia, FUN = sum)
 nac <- nac[nac$anio >= 1990 & nac$anio <= 2020, ]
 guardar_tabla(nac, "homicidios_nacionales_inegi")
 registrar("  Homicidios por año de ocurrencia (cotejar con las cifras publicadas por el INEGI):")
 registrar("  ", paste(sprintf("%d: %s", nac$anio, format(nac$homicidios, big.mark = ",")), collapse = "; "))
 registrar("  El último año está incompleto: faltan las defunciones que se registrarán después.")
-# Comprobaciones de la lectura
 comprobar("Homicidios para cada año de ocurrencia 1990-2020", all(1990:2020 %in% nac$anio))
 cambio <- nac$homicidios[-1] / nac$homicidios[-nrow(nac)]
 comprobar("Sin saltos de codificación: ningún año cambia más de 2 veces respecto del anterior (1990-2019)",
